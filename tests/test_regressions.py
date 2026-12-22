@@ -164,6 +164,10 @@ class TestWebsite(unittest.TestCase):
             self.assertIn("brazbot.bot", [m["name"] for m in data["api"]])
             self.assertGreaterEqual(len(data["examples"]), 20)
             self.assertIn(data["version"], (Path(tmp) / "index.html").read_text(encoding="utf-8"))
+            editor = (Path(tmp) / "editor.html").read_text(encoding="utf-8")
+            self.assertNotIn("{{VERSION}}", editor)
+            for asset in ("project.js", "github.js", "editor.js", "vendor/codemirror.bundle.js", "vendor/jszip.min.js"):
+                self.assertTrue((Path(tmp) / asset).is_file(), asset)
 
 
 if __name__ == "__main__":

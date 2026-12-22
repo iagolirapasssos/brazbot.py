@@ -7,6 +7,8 @@
 
 **Website and documentation:** https://iagolirapasssos.github.io/brazbot.py/
 
+**Bot editor in the browser:** https://iagolirapasssos.github.io/brazbot.py/editor.html (download the project or test it on your own GitHub Actions)
+
 **Production-ready native Python library for Discord API v10 and Voice Gateway v8 — built from scratch with zero third-party Discord library dependencies.**
 
 

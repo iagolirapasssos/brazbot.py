@@ -46,3 +46,25 @@ jobs:
           python -m venv /tmp/clean
           /tmp/clean/bin/pip install dist/*.whl
           /tmp/clean/bin/brazbot version
+
+  website:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Editor tests (project generator and GitHub client)
+        run: |
+          mkdir -p /tmp/generated-bot
+          BRAZBOT_PROJECT_OUT=/tmp/generated-bot node --test website/tests/editor.test.js
+      - name: The generated bot project installs and loads
+        run: |
+          pip install -e . python-dotenv pyyaml
+          python -c "import yaml; yaml.safe_load(open('/tmp/generated-bot/.github/workflows/run-bot.yml'))"
+          cd /tmp/generated-bot && python -c "import runpy; runpy.run_path('bot.py', run_name='check')"
+      - name: Build the site
+        run: python website/build.py --out _site && test -f _site/editor.html && test -f _site/vendor/codemirror.bundle.js

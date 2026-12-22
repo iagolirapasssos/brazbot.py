@@ -24,4 +24,5 @@ First release published on PyPI (`pip install brazbot`).
 - `brazbot` command-line tool installed with the package (`brazbot version`, `brazbot doctor`, `brazbot init`).
 - `py.typed` marker, single version source in `brazbot/_version.py`, modern `pyproject.toml` metadata.
 - Website on GitHub Pages with guide (English and Portuguese), API reference generated from the source, examples gallery and a bot builder.
+- Web bot editor: write a bot in the browser with templates and the library examples, download the whole project as a .zip, or save it to your own GitHub repository and test it on your own GitHub Actions (up to 350 minutes per run).
 - GitHub Actions: CI on Python 3.10 to 3.13, package checks, website deploy, and a Release workflow that creates the tag, the GitHub Release and publishes to PyPI.

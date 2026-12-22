@@ -128,8 +128,10 @@ def main() -> None:
         shutil.rmtree(out)
     out.mkdir(parents=True)
 
-    for name in ("index.html", "style.css", "app.js", "manifest.webmanifest"):
+    for name in ("index.html", "editor.html", "style.css", "editor.css", "app.js", "project.js",
+                 "github.js", "editor.js", "manifest.webmanifest"):
         shutil.copy(SITE_SRC / name, out / name)
+    shutil.copytree(SITE_SRC / "vendor", out / "vendor")
     shutil.copy(ROOT / "logo" / "logo.webp", out / "logo.webp")
     shutil.copy(ROOT / "logo" / "logo-min.png", out / "logo.png")
 
@@ -140,6 +142,8 @@ def main() -> None:
     )
     html = (out / "index.html").read_text(encoding="utf-8").replace("{{VERSION}}", version)
     (out / "index.html").write_text(html, encoding="utf-8")
+    editor = (out / "editor.html").read_text(encoding="utf-8").replace("{{VERSION}}", version)
+    (out / "editor.html").write_text(editor, encoding="utf-8")
     (out / ".nojekyll").write_text("")
     (out / "404.html").write_text(html, encoding="utf-8")
     n_cls = sum(len(m["classes"]) for m in data["api"])

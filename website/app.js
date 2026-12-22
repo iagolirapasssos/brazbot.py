@@ -28,7 +28,7 @@
       "b.buttons": "Botão que responde ao clique", "b.welcome": "Mensagem de boas-vindas para novos membros",
       "b.moderation": "Comandos de moderação prontos (ModerationCog)", "b.music": "Comandos de música prontos (MusicCog)",
       "b.errors": "Mensagens de erro amigáveis (on_command_error)",
-      "copy": "Copiar", "download": "Baixar", "copied": "Copiado", "releases": "Versões",
+      "copy": "Copiar", "nav.editor": "Editor de bots", "b.open": "Abrir no editor", "hero.editor": "Abrir o editor de bots", "download": "Baixar", "copied": "Copiado", "releases": "Versões",
       "stats.modules": "módulos", "stats.classes": "classes", "stats.methods": "métodos", "stats.examples": "exemplos",
       "api.module": "Módulo", "api.methods": "métodos", "api.source": "ver código", "api.nores": "Nada encontrado.",
       "ex.open": "Abrir no GitHub",
@@ -119,7 +119,8 @@
       return p.split(/\n{2,}/).map((para) => {
         para = para.trim(); if (!para) return "";
         const inline = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-          .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+          .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+          .replace(/\[([^\]]+)\]\(([a-z0-9_-]+\.html)\)/g, '<a href="$2">$1</a>');
         const lines = para.split("\n");
         if (lines.every((l) => /^\s*[-*•]\s+/.test(l)))
           return "<ul>" + lines.map((l) => `<li>${inline(l.replace(/^\s*[-*•]\s+/, ""))}</li>`).join("") + "</ul>";
@@ -309,6 +310,18 @@ class MeuBot(Bot):
     async def setup_hook(self):
         self.add_cog(MusicCog(self))
 \`\`\``] },
+    { id: "editor", en: ["Bot editor", `The [bot editor](editor.html) runs in your browser. Start from a template or one of the library examples, add files, and then:
+
+- **Download** the project as a .zip with \`requirements.txt\`, \`.env.example\`, a README, a \`Procfile\` and a \`Dockerfile\`.
+- **Test on GitHub**: the editor saves the project to your own repository and starts it on your own GitHub Actions for up to 350 minutes. You need a fine-grained token with Contents, Actions and Workflows set to "Read and write", and a \`DISCORD_TOKEN\` repository secret.
+
+GitHub Actions is for testing. To keep a bot online all the time, use a VPS or a hosting service.`],
+      pt: ["Editor de bots", `O [editor de bots](editor.html) roda no seu navegador. Comece por um modelo ou por um exemplo da biblioteca, adicione arquivos e então:
+
+- **Baixe** o projeto em .zip com \`requirements.txt\`, \`.env.example\`, README, \`Procfile\` e \`Dockerfile\`.
+- **Teste no GitHub**: o editor salva o projeto no seu repositório e liga o bot no seu GitHub Actions por até 350 minutos. Você precisa de um token fine-grained com Contents, Actions e Workflows em "Read and write" e de um segredo \`DISCORD_TOKEN\` no repositório.
+
+O GitHub Actions serve para testes. Para deixar o bot ligado o tempo todo, use uma VPS ou um serviço de hospedagem.`] },
     { id: "release", en: ["Releases and versions", `Each version has a git tag (\`v2.0.0\`) and a GitHub Release with the package files. Maintainers release by changing \`brazbot/_version.py\`, adding a \`CHANGELOG.md\` entry and running the **Release** workflow in the Actions tab. It tests, builds, tags and publishes to PyPI.`],
       pt: ["Versões e lançamentos", `Cada versão tem uma tag no git (\`v2.0.0\`) e uma Release no GitHub com os arquivos do pacote. Para lançar, mude \`brazbot/_version.py\`, adicione uma entrada no \`CHANGELOG.md\` e rode o workflow **Release** na aba Actions. Ele testa, monta, cria a tag e publica no PyPI.`] },
   ];
@@ -361,54 +374,7 @@ class MeuBot(Bot):
   }
 
   /* ---------------- bot builder ---------------- */
-  function buildBot(o) {
-    const intents = ["GUILDS", "GUILD_MESSAGES", "MESSAGE_CONTENT"];
-    if (o.welcome || o.moderation) intents.push("GUILD_MEMBERS");
-    if (o.music) intents.push("GUILD_VOICE_STATES");
-    if (o.moderation) intents.push("GUILD_MODERATION");
-    const imports = new Set(["Bot", "CommandContext"]);
-    if (o.embed) imports.add("Embed");
-    if (o.buttons) { imports.add("ActionRow"); imports.add("Button"); }
-    if (o.moderation) imports.add("ModerationCog");
-    if (o.music) imports.add("MusicCog");
-    if (o.guild) imports.add("sync_slash_commands");
-    const L = [];
-    L.push("import os");
-    if (o.choices) L.push("from typing import Literal");
-    L.push("", "from dotenv import load_dotenv", "", `from brazbot import ${[...imports].sort().join(", ")}`, "", "load_dotenv()", "");
-    L.push(`INTENTS = ${JSON.stringify(intents).replace(/,/g, ", ")}`, "", "");
-    if (o.guild) L.push(`# Commands appear instantly in this server while you test`, `@sync_slash_commands(guild_id="${o.guild}")`);
-    L.push("class MyBot(Bot):");
-    if (o.moderation || o.music) {
-      L.push("    async def setup_hook(self):");
-      if (o.moderation) L.push("        self.add_cog(ModerationCog(self))");
-      if (o.music) L.push("        self.add_cog(MusicCog(self))");
-      L.push("");
-    }
-    L.push("    async def on_ready(self, data):", `        print("Online as", data["user"]["username"])`, "", "");
-    L.push(`bot = MyBot(command_prefix=${JSON.stringify(o.prefix || "!")}, intents=INTENTS)`, "", "");
-    if (o.ping) L.push(`@bot.command(name="ping", description="Show the bot latency")`, "async def ping(ctx: CommandContext):", `    await ctx.reply(f"Pong! {bot.latency * 1000:.0f} ms")`, "", "");
-    if (o.embed) L.push(`@bot.command(name="info", description="Show information about this bot")`, "async def info(ctx: CommandContext):",
-      `    embed = Embed(title="About me", description="I am built with brazbot.py", color=0x5865F2)`,
-      `    embed.add_field(name="Servers", value=str(len(bot.guilds_data)))`, "    await ctx.send(embed=embed)", "", "");
-    if (o.choices) L.push(`@bot.command(name="color", description="Pick your favourite color")`,
-      `async def color(ctx: CommandContext, choice: Literal["red", "green", "blue"]):`, `    await ctx.send(f"You picked {choice}")`, "", "");
-    if (o.buttons) L.push(`@bot.command(name="button", description="Send a button")`, "async def button(ctx: CommandContext):",
-      `    row = ActionRow(Button(label="Click me", style=1, custom_id="hello_button"))`,
-      `    await ctx.send("Here is a button:", components=[row])`, "", "",
-      "async def on_hello_button(interaction):",
-      `    await bot.message_handler.send_interaction(interaction, content="You clicked the button!", ephemeral=True)`, "", "",
-      `bot.register_component_callback("hello_button", on_hello_button)`, "", "");
-    if (o.welcome) L.push("@bot.event", "async def on_guild_member_add(member):",
-      `    guild = bot.guilds_data.get(str(member.get("guild_id")), {})`, `    channel_id = guild.get("system_channel_id")`,
-      "    if channel_id:", `        user_id = member.get("user", {}).get("id")`,
-      `        await bot.message_handler.send_message(channel_id, content=f"Welcome, <@{user_id}>!")`, "", "");
-    if (o.errors) L.push("@bot.event", "async def on_command_error(ctx, error):",
-      `    await ctx.send(f"Sorry, something went wrong: {error}", ephemeral=True)`, "", "");
-    L.push(`if __name__ == "__main__":`, `    bot.run(os.environ["DISCORD_TOKEN"])`, "");
-    return L.join("\n");
-  }
-  window.__buildBot = buildBot; // used by the site tests
+  const buildBot = window.BrazbotProject.buildBot;
   function readForm() {
     const f = $("#builder-form"), o = {};
     $$("input", f).forEach((i) => (o[i.name] = i.type === "checkbox" ? i.checked : i.value.trim()));
@@ -423,6 +389,10 @@ class MeuBot(Bot):
   }
   $("#builder-form").addEventListener("input", renderBuilder);
   $("#b-copy").onclick = () => copyText($("#builder-code").dataset.raw);
+  $("#b-editor").onclick = () => {
+    localStorage.setItem("bb-builder-code", $("#builder-code").dataset.raw);
+    location.href = "editor.html";
+  };
   $("#b-download").onclick = () => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([$("#builder-code").dataset.raw], { type: "text/x-python" }));

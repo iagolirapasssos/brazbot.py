@@ -30,6 +30,7 @@
     <a href="#/api" data-route="api" data-i18n="nav.api">API reference</a>
     <a href="#/examples" data-route="examples" data-i18n="nav.examples">Examples</a>
     <a href="#/builder" data-route="builder" data-i18n="nav.builder">Bot builder</a>
+    <a href="editor.html" data-i18n="nav.editor">Bot editor</a>
   </nav>
   <div class="actions">
     <button class="icon-btn" id="lang-btn" title="Language" aria-label="Language"><span class="ms">translate</span><span id="lang-label">EN</span></button>
@@ -52,7 +53,7 @@
         </div>
         <div class="cta">
           <a class="btn primary" href="#/guide"><span class="ms">rocket_launch</span><span data-i18n="hero.start">Get started</span></a>
-          <a class="btn" href="#/builder"><span class="ms">construction</span><span data-i18n="hero.builder">Build a bot</span></a>
+          <a class="btn" href="editor.html"><span class="ms">edit_note</span><span data-i18n="hero.editor">Open the bot editor</span></a>
           <a class="btn" href="https://pypi.org/project/brazbot/" target="_blank" rel="noopener"><span class="ms">inventory_2</span>PyPI</a>
         </div>
       </div>
@@ -130,7 +131,8 @@
           <span class="file"><span class="ms">description</span>bot.py</span>
           <span class="spacer"></span>
           <button class="btn small" id="b-copy"><span class="ms">content_copy</span><span data-i18n="copy">Copy</span></button>
-          <button class="btn small primary" id="b-download"><span class="ms">download</span><span data-i18n="download">Download</span></button>
+          <button class="btn small" id="b-download"><span class="ms">download</span><span data-i18n="download">Download</span></button>
+          <button class="btn small primary" id="b-editor"><span class="ms">edit_note</span><span data-i18n="b.open">Open in the editor</span></button>
         </div>
         <pre class="code" id="builder-code"></pre>
         <div class="card note" id="builder-steps"></div>
@@ -144,6 +146,7 @@
 </footer>
 <div class="toast" id="toast"></div>
 <script src="data.js"></script>
+<script src="project.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

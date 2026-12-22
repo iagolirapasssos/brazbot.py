@@ -219,17 +219,17 @@
 
   /* ---------- templates ---------- */
   const TEMPLATES = [
-    ["tpl-basic", "Basic bot: /ping, /info", { ping: true, embed: true, errors: true }],
-    ["tpl-interactive", "Choices, button and welcome", { ping: true, choices: true, buttons: true, welcome: true, errors: true }],
-    ["tpl-moderation", "Moderation (ModerationCog)", { ping: true, moderation: true, errors: true }],
-    ["tpl-music", "Music (MusicCog)", { ping: true, music: true, errors: true }],
-    ["tpl-all", "Everything", { ping: true, embed: true, choices: true, buttons: true, welcome: true, moderation: true, music: true, errors: true }],
+    ["tpl-basic", ["Basic bot: /ping, /info", "Bot básico: /ping, /info"], { ping: true, embed: true, errors: true }],
+    ["tpl-interactive", ["Choices, button and welcome", "Escolhas, botão e boas-vindas"], { ping: true, choices: true, buttons: true, welcome: true, errors: true }],
+    ["tpl-moderation", ["Moderation (ModerationCog)", "Moderação (ModerationCog)"], { ping: true, moderation: true, errors: true }],
+    ["tpl-music", ["Music (MusicCog)", "Música (MusicCog)"], { ping: true, music: true, errors: true }],
+    ["tpl-all", ["Everything", "Tudo junto"], { ping: true, embed: true, choices: true, buttons: true, welcome: true, moderation: true, music: true, errors: true }],
   ];
   function renderTemplates() {
     const sel = $("#template-select");
     const first = sel.options[0].outerHTML;
     sel.innerHTML = first + `<optgroup label="${lang === "pt" ? "Modelos" : "Templates"}">` +
-      TEMPLATES.map(([id, label]) => `<option value="${id}">${esc(label)}</option>`).join("") + "</optgroup>" +
+      TEMPLATES.map(([id, label]) => `<option value="${id}">${esc(label[lang === "pt" ? 1 : 0])}</option>`).join("") + "</optgroup>" +
       `<optgroup label="${lang === "pt" ? "Exemplos da biblioteca" : "Library examples"}">` +
       D.examples.map((e) => `<option value="ex:${esc(e.file)}">${esc(e.title)}</option>`).join("") + "</optgroup>";
   }
@@ -271,6 +271,7 @@
   $$(".tab").forEach((t) => (t.onclick = () => {
     $$(".tab").forEach((x) => x.classList.toggle("active", x === t));
     $$(".tab-panel").forEach((p) => (p.hidden = p.id !== `tab-${t.dataset.tab}`));
+    $("#log").className = "log"; $("#log").innerHTML = "";
   }));
 
   /* ---------- GitHub ---------- */

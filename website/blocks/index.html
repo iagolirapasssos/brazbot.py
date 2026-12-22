@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+ <meta charset="utf-8">
+ <meta name="google" content="notranslate">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <meta name="referrer" content="strict-origin-when-cross-origin">
+ <title>Blocord — Editor de Bots Discord em Blocos (API v10 &amp; brazbot.py)</title>
+ <meta name="description" content="Blocord: programe bots reais para Discord em blocos com API v10, Voice v8 e BosonsHiggs/brazbot.py v2.0.0.">
+ <meta name="theme-color" content="#4B3FD8">
+ <link rel="icon" href="img/icone.svg" type="image/svg+xml">
+ <link rel="manifest" href="../manifest.webmanifest">
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+ <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,0&display=block" rel="stylesheet">
+ <link rel="stylesheet" href="css/app.css?v=2.5">
+</head>
+<body class="notranslate" translate="no" data-mobile-view="codigo">
+ <!-- BARRA DE TOPO BLOCORD CONTIDA -->
+ <header class="topo">
+ <a class="marca" href="../" title="Voltar ao site do brazbot.py">
+ <span class="marca-icone" aria-hidden="true">
+ <svg viewBox="0 0 24 24" width="18" height="18" fill="#fff">
+ <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+ </svg>
+ </span>
+ <span>Blo<b>cord</b> <small>Studio</small></span>
+ </a>
+
+ <div class="menu-arquivo">
+ <button type="button" class="topo-btn" id="btn-arquivo" aria-haspopup="true"><span class="ms" aria-hidden="true">folder_open</span><span class="rotulo-esconder-mobile">Arquivo</span></button>
+ <div class="menu-suspenso" id="menu-arquivo" role="menu" hidden>
+ <button type="button" data-acao="novo"><span class="ms">note_add</span>Novo projeto em blocos</button>
+ <button type="button" data-acao="salvar-local"><span class="ms">save</span>Salvar no navegador</button>
+ <button type="button" data-acao="baixar-json"><span class="ms">download</span>Baixar arquivo <code>.blocord</code></button>
+ <label style="cursor:pointer"><span class="ms">upload_file</span>Carregar arquivo <code>.blocord</code><input id="input-carregar-projeto" type="file" accept=".blocord,.json" hidden></label>
+ <hr>
+ <button type="button" data-acao="exportar-py"><span class="ms">terminal</span>Ver código Python (<code>brazbot.py</code>)</button>
+ <button type="button" data-acao="abrir-api"><span class="ms">hub</span>Configurar Versão da API Discord</button>
+ <hr>
+ <button type="button" data-acao="plataformas"><span class="ms">apps</span>Nossas Plataformas &amp; Canal Oficial</button>
+ </div>
+ </div>
+
+ <button type="button" class="topo-btn destaque" id="btn-exemplos"><span class="ms">rocket_launch</span><span>Exemplos</span></button>
+ <button type="button" class="topo-btn api-btn" id="btn-wiki-topo" title="Abrir Wiki Visual: Do Simples ao Avançado e Guia Rate Limit"><span class="ms">menu_book</span><span class="rotulo-esconder-mobile">Wiki</span></button>
+ <button type="button" class="topo-btn" id="btn-plataformas-topo" title="Conhecer nossas plataformas e Canal Oficial @prof.iagolira"><span class="ms">apps</span><span class="rotulo-esconder-compacto">Plataformas</span></button>
+ <button type="button" class="topo-btn" id="btn-organizar-topo" title="Organizar todos os blocos automaticamente sem sobreposição"><span class="ms">auto_awesome_mosaic</span><span class="rotulo-esconder-compacto">Organizar</span></button>
+ <button type="button" class="topo-btn api-btn" id="btn-tutoriais" title="Passo a passo para Cloudflare Worker (CORS) e Permissões (403)"><span class="ms">cloud_done</span><span class="rotulo-esconder-compacto">Cloudflare &amp; CORS</span></button>
+
+ <input id="titulo" class="titulo-projeto" value="SuperBot Guardião v2" aria-label="Nome do Projeto">
+
+ <span class="espaco"></span>
+
+ <button type="button" class="topo-btn api-btn" id="btn-api-topo" title="Registro modular da versão da API Discord">
+ <span class="ms">hub</span>
+ <span id="badge-versao-topo" class="rotulo-esconder-compacto">brazbot.py v2.0.0 (v10)</span>
+ </button>
+
+ <button type="button" class="topo-btn" id="btn-exportar-topo" title="Exportar código Python real para brazbot.py">
+ <span class="ms">code</span>
+ <span class="rotulo-esconder-mobile">Python</span>
+ </button>
+
+ <button type="button" class="topo-btn destaque" id="btn-github-actions" title="Salvar no seu GitHub e ligar o bot no seu GitHub Actions"><span class="ms">rocket_launch</span><span class="rotulo-esconder-compacto">Rodar no GitHub</span></button>
+ <button type="button" class="topo-btn" id="btn-baixar-projeto" title="Baixar o projeto completo do bot (.zip)"><span class="ms">folder_zip</span><span class="rotulo-esconder-compacto">Baixar .zip</span></button>
+ <button type="button" class="topo-btn" id="btn-abrir-editor-codigo" title="Abrir o código gerado no editor de código do brazbot.py"><span class="ms">code</span><span class="rotulo-esconder-compacto">Editor de código</span></button>
+ <a class="topo-btn" href="https://github.com/iagolirapasssos/brazbot.py" target="_blank" rel="noopener" title="brazbot.py no GitHub"><span class="ms">open_in_new</span><span class="rotulo-esconder-compacto">GitHub</span></a>
+ </header>
+
+ <!-- BARRA MOBILE/TABLET -->
+ <div class="barra-modo-mobile" role="navigation" aria-label="Alternar visualização em telas menores">
+ <button type="button" class="ativo" data-view-mobile="codigo"><span class="ms">extension</span>Blocos</button>
+ <button type="button" data-view-mobile="dividido"><span class="ms">vertical_split</span>Dividido</button>
+ <button type="button" data-view-mobile="discord"><span class="ms">forum</span>Discord Direto</button>
+ </div>
+
+ <!-- LAYOUT PRINCIPAL COM CLASSE .layout EXATA DO app.css -->
+ <main class="layout" id="layout-principal">
+ <!-- ESQUERDA: ABAS E WORKSPACE BLOCKLY -->
+ <section class="editor" id="secao-editor">
+ <div class="abas" role="tablist">
+ <button type="button" class="aba-btn ativa" data-aba="codigo" role="tab" aria-selected="true">
+ <span class="ms">extension</span><span>Código em Blocos</span>
+ </button>
+ <button type="button" class="aba-btn" data-aba="embeds" role="tab" aria-selected="false">
+ <span class="ms">dashboard_customize</span><span>Criador de Embeds</span>
+ </button>
+ <button type="button" class="aba-btn" data-aba="sons" role="tab" aria-selected="false">
+ <span class="ms">graphic_eq</span><span>Voz v8 &amp; Opus</span>
+ </button>
+ <button type="button" class="aba-btn ia" data-aba="python" role="tab" aria-selected="false">
+ <span class="ms">terminal</span><span>Código <code>brazbot.py</code></span>
+ </button>
+ <button type="button" class="aba-btn ia" data-aba="wiki" role="tab" aria-selected="false">
+ <span class="ms">menu_book</span><span>Wiki &amp; Rate Limit</span>
+ </button>
+ <button type="button" class="aba-btn ia" data-aba="api" role="tab" aria-selected="false">
+ <span class="ms">hub</span><span>API Discord (v10+)</span>
+ </button>
+ </div>
+
+ <!-- ABA 1: BLOCKLY WORKSPACE -->
+ <div class="aba ativa" id="aba-codigo" role="tabpanel">
+ <div id="blockly"></div>
+ <button type="button" class="btn-extensoes" id="btn-extensoes" title="Adicionar extensões da API Discord (Moderação, Componentes v2, Voz v8, IA)">
+ <span class="ms">add_circle</span>
+ <span>Extensões</span>
+ </button>
+ </div>
+
+ <!-- ABA 2: CRIADOR VISUAL DE EMBEDS & COMPONENTS V2 -->
+ <div class="aba" id="aba-embeds" role="tabpanel" hidden style="overflow-y:auto;overflow-x:hidden;padding:16px;background:#F7F8FC">
+ <div style="max-width:840px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;width:100%">
+ <div style="background:#fff;border:1px solid var(--borda);border-radius:16px;padding:15px;display:flex;flex-direction:column;gap:9px;min-width:0;overflow:hidden">
+ <h3 style="margin:0;font-size:16.5px;font-weight:900;color:var(--roxo-escuro)">Desenhador de Rich Embed &amp; Botões v2</h3>
+ <p class="sutil" style="margin:0">Monte visualmente um cartão Discord e gere o bloco correspondente ou envie direto no canal da Discord.</p>
+ <label style="font-size:12px;font-weight:800">Título do Embed
+ <input id="emb-titulo" value="Comando Testado no Servidor" style="width:100%;margin-top:4px;padding:7px 9px;border:1px solid var(--borda);border-radius:8px;font:inherit">
+ </label>
+ <label style="font-size:12px;font-weight:800">Descrição (suporta Markdown Discord)
+ <textarea id="emb-desc" rows="3" style="width:100%;margin-top:4px;padding:7px 9px;border:1px solid var(--borda);border-radius:8px;font:inherit">Comandos Slash antigos foram limpos! Use **/global** para publicar em todos os servidores.</textarea>
+ </label>
+ <div style="display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px">
+ <label style="font-size:12px;font-weight:800">Cor da Barra
+ <input id="emb-cor" type="color" value="#5865F2" style="width:100%;height:34px;margin-top:4px;border:1px solid var(--borda);border-radius:8px">
+ </label>
+ <label style="font-size:12px;font-weight:800">Texto do Botão Interativo
+ <input id="emb-btn-txt" value="Enviar Global " style="width:100%;margin-top:4px;padding:7px 9px;border:1px solid var(--borda);border-radius:8px;font:inherit">
+ </label>
+ </div>
+ <label style="font-size:12px;font-weight:800">ID da Interação do Botão (`custom_id`)
+ <input id="emb-btn-id" value="btn_global" style="width:100%;margin-top:4px;padding:7px 9px;border:1px solid var(--borda);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:12px">
+ </label>
+ <div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap">
+ <button type="button" class="btn primario" id="btn-inserir-bloco-embed"><span class="ms">add_box</span> Inserir Bloco no Código</button>
+ <button type="button" class="btn" id="btn-testar-embed-chat"><span class="ms">send</span> Enviar Embed na Discord</button>
+ </div>
+ </div>
+
+ <div style="background:#313338;color:#DBDEE1;border-radius:16px;padding:15px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--sombra);min-width:0;overflow:hidden">
+ <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#949BA4">Pré-visualização Oficial Discord (Dark Theme)</div>
+ <div id="emb-prev-box" style="background:#2B2D31;border-left:4px solid #5865F2;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere">
+ <div id="emb-prev-tit" style="font-weight:800;color:#fff;font-size:14.5px">Comando Testado no Servidor</div>
+ <div id="emb-prev-desc" style="font-size:13px;color:#DBDEE1;line-height:1.4">Comandos Slash antigos foram limpos! Use /global para publicar em todos os servidores.</div>
+ <div style="font-size:11px;color:#949BA4;margin-top:4px">brazbot.py v2.0.0 • Discord API v10</div>
+ </div>
+ <div>
+ <button type="button" id="emb-prev-btn" style="background:#5865F2;color:#fff;border:0;border-radius:4px;padding:7px 14px;font-weight:700;font-size:12.5px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis">Enviar Global </button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- ABA 3: VOZ V8 & PLAYER DE MÚSICA 48KHZ NO NAVEGADOR -->
+ <div class="aba" id="aba-sons" role="tabpanel" hidden style="overflow-y:auto;overflow-x:hidden;padding:16px;background:#F7F8FC">
+ <div style="max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:14px">
+ <div style="background:#fff;border:1px solid var(--borda);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0;overflow:hidden">
+ <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+ <div style="min-width:0;flex:1">
+ <h3 style="margin:0;font-size:17px;font-weight:900;color:var(--roxo-escuro)">Player &amp; Sintetizador WebAudio 48kHz (Voz v8 &amp; Opus AEAD)</h3>
+ <p class="sutil" style="margin:3px 0 0">Teste a extensão de música diretamente no navegador e insira os blocos no seu bot Discord!</p>
+ </div>
+ <button type="button" class="btn primario" id="btn-inserir-bloco-musica"><span class="ms">add_box</span> Inserir Bloco de Música no Código</button>
+ </div>
+
+ <!-- Conexão Direta do Bot em Canal de Voz da Discord (Opcode 4 Voice State Update) -->
+ <div style="background:#EEF2FF;border:1px solid #C7D2FE;border-radius:12px;padding:11px 13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+ <b style="font-size:12.5px;color:#1E1B4B">Canal de Voz na Discord:</b>
+ <select id="select-canal-voz-servidor" style="flex:1;min-width:210px;padding:6px 9px;border-radius:8px;border:1px solid #A5B4FC;background:#fff;color:#1E1B4B;font:700 12px 'JetBrains Mono',monospace">
+ <option value="auto">Auto (Canal onde você estiver ou 1º Canal de Voz do Servidor)</option>
+ </select>
+ <button type="button" class="btn pequeno primario" id="btn-entrar-voz-agora" title="Envia Opcode 4 (VOICE_STATE_UPDATE) para colocar o Bot dentro do canal de voz na Discord"><span class="ms">login</span> Entrar no Canal de Voz</button>
+ <button type="button" class="btn pequeno" id="btn-sair-voz-agora" style="color:#E11D48;border-color:#FECDD3" title="Desconecta o Bot do canal de voz na Discord"><span class="ms">logout</span> Sair da Voz</button>
+ </div>
+
+ <!-- Painel de Status do Player ao Vivo -->
+ <div style="background:#151824;color:#fff;border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;font-size:12px">
+ <div><span style="color:#94A3B8;display:block;font-size:10.5px">CANAL DE VOZ DISCORD</span><b id="player-voz-canal-status" style="color:#38BDF8;font-family:monospace">Aguardando /entrar</b></div>
+ <div><span style="color:#94A3B8;display:block;font-size:10.5px">ESTADO DO PLAYER</span><b id="player-status-texto" style="color:#4ADE80;font-family:monospace">Parado</b></div>
+ <div><span style="color:#94A3B8;display:block;font-size:10.5px">FAIXA ATIVA (48kHz)</span><b id="player-faixa-atual" style="color:#F5D0FE">Nenhuma faixa ativa</b></div>
+ <div><span style="color:#94A3B8;display:block;font-size:10.5px">FILTRO DSP</span><b id="player-filtro-atual" style="color:#93C5FD;font-family:monospace">NORMAL</b></div>
+ <div><span style="color:#94A3B8;display:block;font-size:10.5px">VOLUME</span><b id="player-vol-valor" style="color:#FDE047;font-family:monospace">85%</b></div>
+ </div>
+
+ <!-- Escolha de Estilo Musical para Tocar no Navegador -->
+ <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+ <b style="font-size:12.5px">1. Tocar Faixa no Navegador:</b>
+ <button type="button" class="btn pequeno primario" data-tocar-estilo="lofi"><span class="ms">play_arrow</span> Lo-Fi Chill (110 BPM)</button>
+ <button type="button" class="btn pequeno primario" data-tocar-estilo="synthwave"><span class="ms">play_arrow</span> Synthwave Neon (124 BPM)</button>
+ <button type="button" class="btn pequeno primario" data-tocar-estilo="chiptune"><span class="ms">play_arrow</span> Chiptune 8-Bit (135 BPM)</button>
+ <button type="button" class="btn pequeno primario" data-tocar-estilo="ambient"><span class="ms">play_arrow</span> Ambient Space (90 BPM)</button>
+ <button type="button" class="btn pequeno" id="btn-tocar-acorde-teste"><span class="ms">volume_up</span> Acorde Teste</button>
+ </div>
+
+ <!-- Filtros DSP em Tempo Real -->
+ <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+ <b style="font-size:12.5px">2. Filtro DSP (BiquadFilter):</b>
+ <button type="button" class="btn pequeno" data-dsp-filtro="normal">Normal (Flat)</button>
+ <button type="button" class="btn pequeno" data-dsp-filtro="bassboost">BassBoost (+8dB)</button>
+ <button type="button" class="btn pequeno" data-dsp-filtro="nightcore">Nightcore (1.25x)</button>
+ <button type="button" class="btn pequeno" data-dsp-filtro="lofi_radio">Lo-Fi Radio</button>
+ </div>
+
+ <!-- Controles de Reprodução e Volume -->
+ <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:4px;border-top:1px solid var(--borda)">
+ <button type="button" class="btn pequeno" id="btn-player-pausar"><span class="ms">pause</span> Pausar</button>
+ <button type="button" class="btn pequeno" id="btn-player-retomar"><span class="ms">play_circle</span> Retomar</button>
+ <button type="button" class="btn pequeno" id="btn-player-pular"><span class="ms">skip_next</span> Pular Faixa</button>
+ <button type="button" class="btn pequeno" id="btn-player-parar" style="color:#E11D48;border-color:#FECDD3"><span class="ms">stop</span> Parar</button>
+ <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;margin-left:auto">
+                Volume:
+ <input id="slider-vol-player" type="range" min="0" max="100" value="85" style="width:110px">
+ </label>
+ </div>
+ </div>
+
+ <div style="background:#fff;border:1px solid var(--borda);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px">
+ <b style="font-size:13px;color:var(--roxo-escuro)">Fila de Reprodução (`MusicPlayer.queue`)</b>
+ <div id="player-fila-lista" style="display:flex;flex-direction:column;gap:5px"></div>
+ </div>
+ </div>
+ </div>
+
+ <!-- ABA 4: GERADOR DE CÓDIGO PYTHON REAL (BRAZBOT.PY) -->
+ <div class="aba" id="aba-python" role="tabpanel" hidden style="overflow:hidden;display:flex;flex-direction:column;background:#0F1117;color:#E2E8F0;padding:14px">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.1);flex-wrap:wrap;min-width:0">
+ <div style="min-width:0">
+ <b style="color:#7DF5E6;font-size:13.5px">Código Python Gerado Automaticamente (`BosonsHiggs/brazbot.py` v2.0.0)</b>
+ <div style="font-size:11.5px;color:#94A3B8">Inclui limpeza de comandos antigos (`PUT []`), sincronização Slash em 1 Servidor (`Guild ID`) e publicação Global!</div>
+ </div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">
+ <button type="button" class="btn pequeno" id="btn-copiar-py" style="background:#2B2D42;color:#fff;border-color:#4B3FD8"><span class="ms">content_copy</span> Copiar Código</button>
+ <button type="button" class="btn pequeno primario" id="btn-baixar-py"><span class="ms">download</span> Baixar bot.py</button>
+ </div>
+ </div>
+ <pre id="codigo-python-gerado" style="flex:1;min-height:0;margin:10px 0 0;padding:12px;background:#0B0D12;color:#86EFAC;border-radius:12px;border:1px solid rgba(255,255,255,.1);overflow:auto;font:600 12px/1.5 'JetBrains Mono',monospace;user-select:text"></pre>
+ </div>
+
+ <!-- ABA WIKI: DO BOT SIMPLES AO AVANÇADO & ENGENHARIA ANTI-RATELIMIT -->
+ <div class="aba" id="aba-wiki" role="tabpanel" hidden style="overflow-y:auto;overflow-x:hidden;padding:16px;background:#F7F8FC">
+ <div style="max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:14px">
+ <div style="background:linear-gradient(135deg,#1E1B4B,#312E81);color:#fff;border-radius:16px;padding:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+ <div style="min-width:0;flex:1">
+ <h2 style="margin:0;font-size:18.5px;font-weight:900">Wiki Visual Blocord: Do Bot Simples ao Avançado &amp; Anti-RateLimit</h2>
+ <p style="margin:4px 0 0;font-size:12.5px;color:#C7D2FE">Aprenda visualmente com blocos como montar cada etapa, configurar Intents comentadas e evitar bloqueios HTTP 429 em picos de conexões simultâneas.</p>
+ </div>
+ <a href="wiki.html" target="_blank" rel="noopener noreferrer" class="btn pequeno" style="background:#fff;color:#1E1B4B;text-decoration:none;border:0"><span class="ms">open_in_new</span> Abrir Wiki em Tela Cheia</a>
+ </div>
+
+ <!-- Card 1: Intents Seletivas -->
+ <div style="background:#fff;border:1px solid var(--borda);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0;overflow:hidden">
+ <b style="color:#0D9488;font-size:14px">Passo 1 — Intents Seletivas (Comentando as Não Usadas)</b>
+ <p class="sutil" style="margin:0;font-size:12.5px">Cada exemplo ativa apenas as Intents exigidas pelos seus blocos e comenta automaticamente as demais no código Python para economizar memória e evitar erro <code>4014 Disallowed Intents</code>:</p>
+ <div class="w-quadro">
+ <div class="w-blk hat evt">quando a bandeira verde for clicada</div>
+ <div class="w-blk rst">usar Intents <span class="w-dd">Mínimas (Só Slash) </span> (comentar não usadas: <span class="w-dd">sim </span>)</div>
+ </div>
+ </div>
+
+ <!-- Card 2: Do Simples ao Intermediário -->
+ <div style="background:#fff;border:1px solid var(--borda);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0;overflow:hidden">
+ <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+ <b style="color:var(--roxo);font-size:14px">Passo 2 — Bot Simples e Intermediário (Limpar Slash → 1 Servidor → Global)</b>
+ <button type="button" class="btn pequeno primario" data-wiki-carregar-cog="0"><span class="ms">play_arrow</span> Carregar este Exemplo nos Blocos</button>
+ </div>
+ <p class="sutil" style="margin:0;font-size:12.5px">Limpe comandos Slash antigos na inicialização, registre localmente em 1 servidor (0s de espera) e use <code>/global</code> quando quiser publicar para todos os servidores:</p>
+ <div class="w-quadro">
+ <div class="w-blk hat evt">quando a bandeira verde for clicada</div>
+ <div class="w-blk evt">limpar Slash <span class="w-dd">local + global </span> (servidor <span class="w-rep">ID do servidor</span>)</div>
+ <div class="w-blk evt">Slash só no servidor <span class="w-rep">ID do servidor</span> (limpar: <span class="w-dd">local + global </span>)</div>
+ </div>
+ </div>
+
+ <!-- Card 3: Muitas Conexões Simultâneas & Rate Limit -->
+ <div style="background:#fff;border:2px solid #FCA5A5;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0;overflow:hidden">
+ <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+ <b style="color:#DC2626;font-size:14px">Passo 3 — Como Resolver Muitas Conexões Simultâneas &amp; Rate Limit (HTTP 429)</b>
+ <button type="button" class="btn pequeno primario" data-wiki-carregar-cog="4" style="background:#DC2626;border-color:#DC2626"><span class="ms">bolt</span> Abrir Exemplo Anti-RateLimit nos Blocos</button>
+ </div>
+ <p class="sutil" style="margin:0;font-size:12.5px">A Discord permite no máximo <b>50 req/s globalmente</b>, <b>5 msgs/5s por canal</b> e exige resposta de interação em <b>3 segundos</b>. Use esta arquitetura de 4 blocos para suportar dezenas de usuários simultâneos sem tomar erro <code>429</code> nem <code>10062 Unknown Interaction</code>:</p>
+ <div class="w-quadro">
+ <div class="w-blk hat evt">ao usar / <span class="w-in">processar_fila</span> (<span class="w-in">Alta concorrência sem erro 429</span>) <span class="w-dd">local </span></div>
+ <div class="w-blk rl">cooldown de <span class="w-in">5</span> s por <span class="w-dd">usuário </span> (aviso: <span class="w-in">Aguarde 5s!</span>)</div>
+ <div class="w-blk rl">limitar a <span class="w-in">3</span> execuções simultâneas</div>
+ <div class="w-blk ctl">adiar resposta (defer)</div>
+ <div class="w-blk rl">auto-retry HTTP 429: esperar Retry-After + <span class="w-in">250</span> ms (máx <span class="w-in">3</span>x)</div>
+ <div class="w-blk cmp">enviar follow-up <span class="w-in">Processado na fila segura!</span> (efêmero: <span class="w-dd">não </span>)</div>
+ </div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:8px;font-size:11.5px;margin-top:4px">
+ <div style="background:#FEF2F2;padding:8px 10px;border-radius:8px"><b>1. Cooldown na RAM:</b> Bloqueia spam do mesmo usuário sem gastar chamadas HTTP.</div>
+ <div style="background:#FFF7ED;padding:8px 10px;border-radius:8px"><b>2. Semáforo (3x):</b> Enfileira execuções concorrentes via <code>asyncio.Semaphore(3)</code>.</div>
+ <div style="background:#EFF6FF;padding:8px 10px;border-radius:8px"><b>3. Defer (Opcode 5):</b> Amplia o prazo de resposta da Discord de 3s para <b>15 minutos</b>.</div>
+ <div style="background:#ECFDF5;padding:8px 10px;border-radius:8px"><b>4. Retry-After + Jitter:</b> Aguarda o tempo exato do cabeçalho <code>Retry-After</code> da Discord.</div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <!-- ABA 5: ARQUITETURA MODULAR DA API DISCORD -->
+ <div class="aba" id="aba-api" hidden style="overflow-y:auto;overflow-x:hidden;padding:16px;background:#F7F8FC">
+ <div style="max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:14px">
+ <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+ <div style="min-width:0;flex:1">
+ <h2 style="margin:0;font-size:19px;font-weight:900;color:var(--roxo-escuro)">Registro Modular da API Discord (`DISCORD_API_REGISTRY`)</h2>
+ <p class="sutil" style="margin:2px 0 0">Projetado para atualizar facilmente a versão da API do Discord (ex.: <code>v10</code> → <code>v11</code>), URLs de Gateway, Intents ou registrar novos blocos.</p>
+ </div>
+ <button type="button" class="btn primario" id="btn-salvar-api-config"><span class="ms">check_circle</span> Aplicar Versão da API Globalmente</button>
+ </div>
+
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px">
+ <div style="background:#fff;border:1px solid var(--borda);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0;overflow:hidden">
+ <b style="color:var(--roxo)">1. Versões do Protocolo Discord &amp; brazbot.py</b>
+ <label style="font-size:12px;font-weight:800">Versão REST / Gateway Discord
+ <input id="cfg-rest-ver" value="v10" style="width:100%;margin-top:3px;padding:6px 9px;border:1px solid var(--borda);border-radius:8px;font-family:monospace">
+ </label>
+ <label style="font-size:12px;font-weight:800">Versão Voice Gateway
+ <input id="cfg-voice-ver" value="v8" style="width:100%;margin-top:3px;padding:6px 9px;border:1px solid var(--borda);border-radius:8px;font-family:monospace">
+ </label>
+ <label style="font-size:12px;font-weight:800">Versão da Biblioteca brazbot.py
+ <input id="cfg-lib-ver" value="2.0.0" style="width:100%;margin-top:3px;padding:6px 9px;border:1px solid var(--borda);border-radius:8px;font-family:monospace">
+ </label>
+ <label style="font-size:12px;font-weight:800">Endpoint Base REST
+ <input id="cfg-base-url" value="https://discord.com/api/v10" style="width:100%;margin-top:3px;padding:6px 9px;border:1px solid var(--borda);border-radius:8px;font-family:monospace">
+ </label>
+ </div>
+
+ <div style="background:#fff;border:1px solid var(--borda);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0;overflow:hidden">
+ <b style="color:var(--ia-escuro)">2. Cadastrar Novo Bloco da API no Blockly</b>
+ <label style="font-size:12px;font-weight:800">Texto do Novo Bloco (use %1 para entrada)
+ <input id="novo-bloco-msg" value="endpoint Discord %1" style="width:100%;margin-top:3px;padding:6px 9px;border:1px solid var(--borda);border-radius:8px">
+ </label>
+ <label style="font-size:12px;font-weight:800">Código Python Gerado (`brazbot.py`)
+ <input id="novo-bloco-py" value="await bot.http.request('POST', f'/guilds/{ctx.guild.id}/novo', json={'valor': {1}})" style="width:100%;margin-top:3px;padding:6px 9px;border:1px solid var(--borda);border-radius:8px;font-family:monospace">
+ </label>
+ <button type="button" class="btn primario" id="btn-registrar-bloco-dinamico" style="margin-top:auto"><span class="ms">add</span> Registrar Bloco na Paleta Agora</button>
+ </div>
+ </div>
+
+ <div style="background:#fff;border:1px solid var(--borda);border-radius:14px;padding:14px;min-width:0;overflow:hidden">
+ <b style="font-size:13px">3. Especificação JSON Ativa (`DISCORD_API_REGISTRY`)</b>
+ <pre id="json-api-registry-view" style="margin:8px 0 0;padding:10px;background:#11131A;color:#E2E8F0;border-radius:10px;font:600 11px 'JetBrains Mono',monospace;max-height:190px;overflow:auto"></pre>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <!-- DIVISOR REDIMENSIONÁVEL -->
+ <div class="divisor-redimensionavel" id="divisor-redimensionavel" title="Arraste para ajustar o tamanho do Workspace e do Console Discord"></div>
+
+ <!-- DIREITA: CONEXÃO E EXECUÇÃO DIRETA NA DISCORD API V10 -->
+ <section class="lado" id="secao-lado">
+ <div class="palco-barra">
+ <button type="button" class="btn-palco bandeira" id="btn-bandeira" title="Bandeira Verde: Conectar e Executar Blocos Diretamente na Discord">
+ <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 3v18" stroke="#3d7a1a" stroke-width="2.4" stroke-linecap="round"/><path d="M6 4c4-2 6 2 12 0v9c-6 2-8-2-12 0z" fill="#4CBF56" stroke="#3d7a1a" stroke-width="1.6" stroke-linejoin="round"/></svg>
+ <span>Executar</span>
+ </button>
+ <button type="button" class="btn-palco parar" id="btn-parar" title="Parar Bot e fechar Gateway (bot.close())" aria-label="Parar">
+ <svg viewBox="0 0 24 24" width="17" height="17"><polygon points="8,3 16,3 21,8 21,16 16,21 8,21 3,16 3,8" fill="#EC5959" stroke="#B84848" stroke-width="1.5"/></svg>
+ </button>
+
+ <div class="seg" style="background:#fff">
+ <button type="button" class="ativo" data-palco-aba="chat" title="Credenciais, Comandos Slash (1 Servidor vs Global) e Eventos Reais">Discord</button>
+ <button type="button" data-palco-aba="token" title="Inspecionar Comandos Slash Registrados na API da Discord">Slash API</button>
+ <button type="button" data-palco-aba="logs" title="Logs brutos do Gateway v10 e requisições HTTP REST">Logs</button>
+ </div>
+
+ <span class="espaco"></span>
+
+ <button type="button" class="btn-palco" id="btn-compacto" title="Painel compacto: mais espaço para os blocos"><span class="ms" aria-hidden="true">right_panel_close</span></button>
+ <button type="button" class="btn-palco" id="btn-max-ws" title="Maximizar Workspace de Blocos (100% da tela)"><span class="ms" aria-hidden="true">dock_to_left</span></button>
+ <button type="button" class="btn-palco" id="btn-tela-cheia" title="Tela cheia do Console Discord"><span class="ms" aria-hidden="true">fullscreen</span></button>
+ </div>
+
+ <!-- CAIXA DE CONEXÃO E EXECUÇÃO DIRETA NA DISCORD -->
+ <div class="palco-caixa" id="palco-caixa">
+ <div class="discord-header">
+ <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1">
+ <span style="width:9px;height:9px;border-radius:50%;background:#F0B232;display:inline-block;flex-shrink:0" id="ponto-status-bot"></span>
+ <b style="font-size:11.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="texto-status-bot">AGUARDANDO TOKEN · Conecte para rodar na Discord</b>
+ </div>
+ <span style="font:700 10px 'JetBrains Mono',monospace;color:#949BA4;white-space:nowrap;flex-shrink:0" id="badge-api-palco">API v10 Direta</span>
+ </div>
+
+ <!-- VISÃO 1: CONEXÃO DIRETA DISCORD + CONTROLES SLASH + SELETOR DE CANAL + PERMISSÕES + FEED REAL -->
+ <div id="visao-palco-chat" style="flex:1;min-height:0;display:flex;flex-direction:column;background:#1E1F22;overflow:hidden">
+ <div class="cred-card" id="painel-credenciais-discord">
+ <div class="cred-topo">
+ <button type="button" class="cred-btn-toggle" id="btn-toggle-credenciais" title="Clique para recolher ou expandir os campos de credenciais e ganhar espaço no Feed">
+ <span class="ms" id="icone-toggle-cred" style="font-size:16px;color:#93C5FD">expand_less</span>
+ <span>Credenciais &amp; Slash</span>
+ </button>
+ <div class="cred-acoes-topo">
+ <span id="badge-app-id" style="font:700 9.5px 'JetBrains Mono',monospace;color:#93C5FD;background:#111214;padding:2px 5px;border-radius:5px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">App ID: auto</span>
+ <button type="button" id="btn-convidar-bot-perm" style="border:1px solid #34D399;background:rgba(16,185,129,.16);color:#6EE7B7;border-radius:5px;padding:2px 6px;font-size:9.8px;font-weight:800;white-space:nowrap" title="Abre o link oficial da Discord para dar permissão de Administrador/Enviar Mensagens ao Bot no servidor (corrige erro 403 Forbidden)">Permissão (403)</button>
+ <button type="button" id="btn-ajuda-cors" style="border:1px solid #F0B232;background:rgba(240,178,50,.15);color:#FDE047;border-radius:5px;padding:2px 6px;font-size:9.8px;font-weight:800;white-space:nowrap">Cloudflare</button>
+ <button type="button" id="btn-limpar-credenciais" style="border:1px solid rgba(248,113,113,.4);background:rgba(239,68,68,.15);color:#FCA5A5;border-radius:5px;padding:2px 5px;font-size:9.8px;font-weight:800" title="Limpar Bot Token da sessão por segurança"><span class="ms" aria-hidden="true">delete</span></button>
+ </div>
+ </div>
+
+ <div class="cred-corpo" id="corpo-credenciais-discord">
+ <input id="input-token-real" class="cred-input" type="password" autocomplete="off" spellcheck="false" placeholder="1. Cole aqui o Bot Token (Protegido em Sessão)" style="color:#86EFAC">
+
+ <div class="cred-linha-2col">
+ <input id="input-guild-id-real" class="cred-input" type="text" autocomplete="off" spellcheck="false" placeholder="2. ID do Servidor (Guild ID)" title="ID do Servidor (Guild ID) onde os comandos Slash serão registrados localmente" style="color:#FDE047">
+ <input id="input-canal-id-real" class="cred-input" type="text" autocomplete="off" spellcheck="false" placeholder="3. ID do Canal de Texto" title="ID de um Canal de Texto onde o Bot tenha permissão de Ver Canal e Enviar Mensagens" style="color:#fff">
+ </div>
+
+ <!-- Seletor Automático de Canais de Texto do Servidor -->
+ <div class="cred-linha-flex">
+ <select id="select-canal-servidor" class="cred-select" style="flex:1">
+ <option value="">Selecione um Canal de Texto do Servidor...</option>
+ </select>
+ <button type="button" id="btn-listar-canais" style="border:1px solid rgba(147,197,253,.45);background:#1E293B;color:#93C5FD;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:800;white-space:nowrap;flex-shrink:0" title="Busca automaticamente todos os canais de texto do servidor via GET /guilds/{id}/channels">Canais</button>
+ </div>
+
+ <!-- Campo 4: Proxy CORS (Cloudflare Worker ou Ponte Local) + Botão de Teste -->
+ <div class="cred-linha-flex">
+ <input id="input-proxy-cors" class="cred-input" type="url" autocomplete="off" spellcheck="false" placeholder="4. URL Cloudflare Worker (https://...workers.dev)" title="Cole aqui a URL do seu Cloudflare Worker para usar em blocord.web.app" style="flex:1;color:#93C5FD">
+ <button type="button" id="btn-testar-proxy" style="border:1px solid rgba(52,211,153,.45);background:#064E3B;color:#6EE7B7;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:800;white-space:nowrap;flex-shrink:0" title="Testa se a URL do seu Cloudflare Worker ou Ponte Local está respondendo">Testar</button>
+ </div>
+
+ <!-- 3 Botões Diretos de Gerenciamento de Comandos Slash na Discord (Contidos em 3 colunas) -->
+ <div class="cred-grade-3btn">
+ <button type="button" id="btn-api-limpar-slash" style="border:1px solid rgba(242,63,67,.5);background:#3B1D22;color:#FCA5A5" title="Apaga TODOS os comandos Slash antigos na Discord (deste servidor e globais)">1. Limpar Slash</button>
+ <button type="button" id="btn-api-sync-local" style="border:1px solid rgba(88,101,242,.6);background:#252A4A;color:#C7D2FE" title="Registra os comandos Slash dos blocos APENAS no servidor informado acima (Guild ID)">2. Só Servidor</button>
+ <button type="button" id="btn-api-sync-global" style="border:1px solid rgba(35,165,90,.6);background:#163828;color:#86EFAC" title="Envia os comandos Slash dos blocos GLOBALMENTE para todos os outros servidores">3. Global</button>
+ </div>
+ </div>
+
+ <div id="status-conexao-real" style="font:600 10px 'JetBrains Mono',monospace;color:#86EFAC;background:#111214;padding:5px 7px;border-radius:6px;line-height:1.35;overflow-wrap:anywhere">Cole seu Bot Token + ID do Servidor acima e clique em "Executar".</div>
+ </div>
+
+ <!-- Barra de Status de Comandos Slash na Discord -->
+ <div id="barra-status-slash" style="background:#15171E;border-bottom:1px solid rgba(88,101,242,.3);padding:4px 9px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10px;color:#C7D2FE;flex-shrink:0;min-width:0">
+ <span id="texto-status-slash" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'JetBrains Mono',monospace">Escopo: LOCAL (1 Servidor) · Aguardando sincronização na Discord</span>
+ </div>
+
+ <!-- Feed Ao Vivo de Eventos Reais Recebidos e Enviados na Discord -->
+ <div class="discord-mensagens" id="lista-mensagens-discord"></div>
+
+ <!-- Envio direto de mensagem para o Canal Real da Discord -->
+ <form class="discord-form" id="form-chat-discord">
+ <input id="input-chat-discord" type="text" placeholder="Enviar mensagem no Canal selecionado..." autocomplete="off">
+ <button type="submit">Enviar</button>
+ </form>
+ </div>
+
+ <!-- VISÃO 2: INSPECIONAR COMANDOS SLASH REGISTRADOS NA API DA DISCORD -->
+ <div id="visao-palco-token" hidden style="flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;background:#11131A;padding:11px;display:flex;flex-direction:column;gap:8px;font-size:11.5px;color:#fff">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+ <b style="color:#7DF5E6;font-family:'JetBrains Mono',monospace">Comandos Slash Ativos na API da Discord</b>
+ <button type="button" class="btn pequeno primario" id="btn-consultar-slash-discord">Consultar Agora</button>
+ </div>
+ <div style="font-size:10.5px;color:#949BA4;overflow-wrap:anywhere">Consulta em tempo real <code>GET /applications/{app_id}/guilds/{guild_id}/commands</code> (1 servidor) e <code>GET /applications/{app_id}/commands</code> (global):</div>
+ <pre id="caixa-inspecao-slash" style="flex:1;min-height:0;margin:0;padding:10px;background:#0B0D12;color:#86EFAC;border:1px solid rgba(255,255,255,.1);border-radius:8px;font:600 10.5px/1.45 'JetBrains Mono',monospace;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere">Clique em "Consultar Agora" após informar seu Bot Token e ID do Servidor.</pre>
+ </div>
+
+ <!-- VISÃO 3: LOGS BRUTOS DO GATEWAY V10 E REQUISIÇÕES HTTP REST -->
+ <div id="visao-palco-logs" hidden style="flex:1;min-height:0;display:flex;flex-direction:column;background:#11131A;padding:10px;overflow:hidden">
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px">
+ <b style="font:700 11px 'JetBrains Mono',monospace;color:#7DF5E6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Telemetria Gateway v10 &amp; HTTP REST</b>
+ <button type="button" id="btn-limpar-logs" style="border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:6px;padding:2px 8px;font-size:10.5px;flex-shrink:0">Limpar</button>
+ </div>
+ <div id="caixa-logs-gateway" style="flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;font:600 10.5px/1.45 'JetBrains Mono',monospace;color:#CBD5E1;display:flex;flex-direction:column;gap:5px;overflow-wrap:anywhere"></div>
+ </div>
+ </div>
+
+ <!-- PAINEL INFERIOR DIREITO: COGS / MÓDULOS DO BOT -->
+ <div class="painel-atores">
+ <div class="ator-info">
+ <label>Cog: <input id="input-nome-cog" value="Bot Principal"></label>
+ <label>Prefixo: <input id="input-prefixo-bot" value="!" style="width:38px;min-width:34px;text-align:center"></label>
+ <span class="espaco"></span>
+ <span style="font-family:monospace;font-size:10.5px;color:var(--roxo);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">brazbot.cogs</span>
+ </div>
+ <div class="atores-e-palco">
+ <div class="atores-lista-caixa">
+ <div class="atores-lista" id="lista-cogs"></div>
+ </div>
+ <div class="palco-alvo" id="btn-add-novo-cog" title="Adicionar novo módulo Cog ao Bot">
+ <span class="ms" style="font-size:21px;color:var(--roxo-2)">add_circle</span>
+ <span>+ Novo Cog</span>
+ </div>
+ </div>
+ </div>
+ </section>
+ </main>
+
+ <button type="button" class="flutuante-restaurar-palco" id="btn-restaurar-layout" hidden>
+ <span class="ms">vertical_split</span> Mostrar Console Discord &amp; Bandeira Verde
+ </button>
+
+ <div class="modal-fundo" id="modal" hidden><div class="modal" role="dialog" aria-modal="true"></div></div>
+ <div class="toasts" id="toasts" aria-live="polite"></div>
+ <div class="bolha-valor" id="bolha-valor" hidden></div>
+ <script src="https://cdn.jsdelivr.net/npm/blockly@13.4.0/blockly.min.js" crossorigin="anonymous"></script>
+ <script src="../vendor/jszip.min.js"></script>
+ <script src="../project.js"></script>
+ <script src="../github.js"></script>
+ <script type="module" src="js/app.js?v=2.5"></script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 """Regression tests for bugs fixed in brazbot 2.0.0 (events, rate limits, commands, Gateway)."""
 
 import asyncio
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -168,6 +169,20 @@ class TestWebsite(unittest.TestCase):
             self.assertNotIn("{{VERSION}}", editor)
             for asset in ("project.js", "github.js", "editor.js", "vendor/codemirror.bundle.js", "vendor/jszip.min.js"):
                 self.assertTrue((Path(tmp) / asset).is_file(), asset)
+            blocks = (Path(tmp) / "blocks" / "index.html").read_text(encoding="utf-8")
+            self.assertNotIn("firebase", blocks.lower())
+            for asset in ("blocks/js/app.js", "blocks/js/github-panel.js", "blocks/js/python-runtime.js", "blocks/wiki.html"):
+                self.assertTrue((Path(tmp) / asset).is_file(), asset)
+            self.assertFalse((Path(tmp) / "blocks" / "tests").exists())
+
+    def test_blocks_runtime_bundle_is_up_to_date(self):
+        root = Path(__file__).resolve().parent.parent / "website" / "blocks"
+        runtime = (root / "runtime" / "blocord_runtime.py").read_text(encoding="utf-8")
+        bundle = (root / "js" / "python-runtime.js").read_text(encoding="utf-8")
+        prefix = "export const RUNTIME_PY = "
+        self.assertIn(prefix, bundle)
+        self.assertEqual(json.loads(bundle.split(prefix, 1)[1].strip().rstrip(";")), runtime,
+                         "run website/blocks/runtime/build_runtime_js.py")
 
 
 if __name__ == "__main__":

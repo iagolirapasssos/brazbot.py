@@ -10,7 +10,7 @@
 
   /* ---------- i18n ---------- */
   const PT = {
-    "nav.home": "Início", "nav.guide": "Guia", "nav.api": "Referência da API", "nav.examples": "Exemplos", "nav.builder": "Criador de bot", "nav.editor": "Editor de bots",
+    "nav.home": "Início", "nav.guide": "Guia", "nav.api": "Referência da API", "nav.examples": "Exemplos", "nav.builder": "Criador de bot", "nav.editor": "Editor de código", "nav.blocks": "Editor de blocos",
     "ed.project": "Projeto", "ed.new": "Novo", "ed.files": "Arquivos", "ed.start": "Começar a partir de",
     "ed.pick": "Escolha um modelo ou exemplo...",
     "ed.generated": "README, requirements, Dockerfile e o workflow do GitHub são adicionados ao baixar ou salvar.",
@@ -121,8 +121,10 @@
   // Code sent from the bot builder page
   const fromBuilder = localStorage.getItem("bb-builder-code");
   if (fromBuilder) {
+    const name = localStorage.getItem("bb-builder-name") || "Bot from the builder";
     localStorage.removeItem("bb-builder-code");
-    currentId = newProject("Bot from the builder", { "bot.py": fromBuilder });
+    localStorage.removeItem("bb-builder-name");
+    currentId = newProject(name, { "bot.py": fromBuilder });
   }
   if (!currentId || !store[currentId]) currentId = Object.keys(store)[0] || newProject("My bot");
   const cur = () => store[currentId];

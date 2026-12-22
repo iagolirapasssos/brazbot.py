@@ -97,6 +97,9 @@ jobs:
       - name: Run the bot
         env:
           DISCORD_TOKEN: \${{ secrets.DISCORD_TOKEN }}
+          DISCORD_GUILD_ID: \${{ secrets.DISCORD_GUILD_ID }}
+          DISCORD_CHANNEL_ID: \${{ secrets.DISCORD_CHANNEL_ID }}
+          OPENAI_API_KEY: \${{ secrets.OPENAI_API_KEY }}
           PYTHONUNBUFFERED: "1"
         run: |
           MINUTES="\${{ github.event.inputs.minutes }}"
@@ -168,7 +171,7 @@ function projectFiles(name, userFiles, opts) {
   opts = opts || {};
   const files = Object.assign({}, userFiles);
   const all = Object.values(files).join("\n");
-  const usesVoice = /MusicCog|VoiceClient|FFmpeg|voice_client|music/.test(all);
+  const usesVoice = /MusicCog|GUILD_VOICE_STATES|VoiceClient\(/.test(all);
   if (!files["requirements.txt"]) {
     files["requirements.txt"] = `brazbot${usesVoice ? "[speed]" : ""}>=${opts.version || "2.0.0"}\npython-dotenv>=1.0\n`;
   }

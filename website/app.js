@@ -28,7 +28,7 @@
       "b.buttons": "Botão que responde ao clique", "b.welcome": "Mensagem de boas-vindas para novos membros",
       "b.moderation": "Comandos de moderação prontos (ModerationCog)", "b.music": "Comandos de música prontos (MusicCog)",
       "b.errors": "Mensagens de erro amigáveis (on_command_error)",
-      "copy": "Copiar", "nav.editor": "Editor de bots", "b.open": "Abrir no editor", "hero.editor": "Abrir o editor de bots", "download": "Baixar", "copied": "Copiado", "releases": "Versões",
+      "copy": "Copiar", "nav.editor": "Editor de código", "nav.blocks": "Editor de blocos", "hero.blocks": "Programar com blocos", "b.open": "Abrir no editor", "hero.editor": "Abrir o editor de bots", "download": "Baixar", "copied": "Copiado", "releases": "Versões",
       "stats.modules": "módulos", "stats.classes": "classes", "stats.methods": "métodos", "stats.examples": "exemplos",
       "api.module": "Módulo", "api.methods": "métodos", "api.source": "ver código", "api.nores": "Nada encontrado.",
       "ex.open": "Abrir no GitHub",

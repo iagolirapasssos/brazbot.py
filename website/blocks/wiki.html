@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="pt-BR" translate="no" class="notranslate">
+<head>
+ <meta charset="utf-8">
+ <meta name="google" content="notranslate">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <meta name="referrer" content="strict-origin-when-cross-origin">
+ <title>Wiki Oficial Blocord — Do Bot Simples ao Avançado &amp; Guia Anti-RateLimit (Discord API v10)</title>
+ <link rel="icon" href="img/icone.svg" type="image/svg+xml">
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+ <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,0&display=block" rel="stylesheet">
+ <style>
+    :root {
+      --fundo: #0B0D14;
+      --card: #141824;
+      --borda: rgba(255,255,255,0.11);
+      --texto: #F8FAFC;
+      --sutil: #94A3B8;
+      --roxo: #5865F2;
+      --turquesa: #12B5A5;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--fundo); color: var(--texto);
+      font-family: 'Nunito', system-ui, sans-serif;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+    .ms {
+      font-family: 'Material Symbols Rounded';
+      font-size: 20px; line-height: 1;
+      width: 1.05em; height: 1.05em;
+      display: inline-flex; align-items: center; justify-content: center;
+      vertical-align: middle; flex-shrink: 0;
+    }
+    .topo-wiki {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(11,13,20,0.9); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--borda);
+      padding: 12px 20px;
+    }
+    .topo-wiki-inner {
+      max-width: 1180px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .marca-wiki {
+      display: inline-flex; align-items: center; gap: 10px;
+      color: #fff; text-decoration: none; font-weight: 900; font-size: 21px;
+    }
+    .marca-wiki b { color: #7DF5E6; }
+    .links-wiki { display: flex; gap: 10px; flex-wrap: wrap; }
+    .links-wiki a {
+      color: #CBD5E1; text-decoration: none; font-weight: 800; font-size: 13px;
+      padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.06);
+      border: 1px solid var(--borda);
+    }
+    .links-wiki a.primario {
+      background: linear-gradient(135deg, #5865F2, #4B3FD8); color: #fff; border-color: transparent;
+    }
+    .container-wiki {
+      max-width: 1180px; margin: 0 auto; padding: 32px 20px 72px;
+      display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: start;
+    }
+    .menu-lateral-wiki {
+      position: sticky; top: 84px;
+      background: var(--card); border: 1px solid var(--borda); border-radius: 16px;
+      padding: 16px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .menu-lateral-wiki b {
+      font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.8px; color: #7DF5E6; margin-bottom: 4px;
+    }
+    .menu-lateral-wiki a {
+      color: #CBD5E1; text-decoration: none; font-weight: 700; font-size: 13.5px;
+      padding: 7px 10px; border-radius: 9px; transition: background .15s;
+    }
+    .menu-lateral-wiki a:hover { background: rgba(88,101,242,0.18); color: #fff; }
+    .conteudo-wiki { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+    .secao-card {
+      background: var(--card); border: 1px solid var(--borda); border-radius: 18px;
+      padding: 24px; display: flex; flex-direction: column; gap: 14px;
+      min-width: 0; max-width: 100%; overflow: hidden;
+    }
+    .secao-card h2 { margin: 0; font-size: 23px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+    .secao-card h3 { margin: 8px 0 0; font-size: 17px; font-weight: 900; color: #93C5FD; }
+    .secao-card p { margin: 0; color: var(--sutil); line-height: 1.55; font-size: 14.5px; }
+    .badge-nivel {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 900; padding: 3px 10px; border-radius: 999px;
+      width: fit-content; text-transform: uppercase;
+    }
+    /* Blocos Visuais Estilo Blockly Zelos */
+    .quadro-blocos {
+      background: #0D101A; border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 5px;
+      align-items: flex-start; overflow-x: auto; max-width: 100%;
+    }
+    .w-blk {
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 8px 13px; border-radius: 9px; color: #fff;
+      font: 800 13px/1.35 'Nunito', sans-serif;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.22);
+      max-width: 100%; overflow-wrap: anywhere;
+    }
+    .w-blk.hat { border-radius: 18px 18px 9px 9px; padding-top: 10px; }
+    .w-blk.evt { background: #D99B00; }
+    .w-blk.rl  { background: #DC2626; }
+    .w-blk.rst { background: #0D9488; }
+    .w-blk.apa { background: #8B5CF6; }
+    .w-blk.cmp { background: #6E56CF; }
+    .w-blk.mod { background: #E11D48; }
+    .w-blk.voz { background: #C026D3; }
+    .w-blk.ctl { background: #EA580C; }
+    .w-blk.eco { background: #CA8A04; }
+    .w-in {
+      background: rgba(255,255,255,0.95); color: #0F172A;
+      padding: 1px 8px; border-radius: 999px; font-weight: 800; font-size: 12px;
+    }
+    .w-dd {
+      background: rgba(0,0,0,0.26); color: #fff; border: 1px solid rgba(255,255,255,0.28);
+      padding: 1px 8px; border-radius: 6px; font-weight: 800; font-size: 12px;
+    }
+    .w-rep {
+      background: #0284C7; color: #fff; padding: 2px 9px; border-radius: 999px;
+      font-weight: 800; font-size: 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+    .codigo-wiki {
+      margin: 0; padding: 13px; background: #090B10; color: #86EFAC;
+      border-radius: 12px; border: 1px solid rgba(255,255,255,0.09);
+      font: 600 12px/1.5 'JetBrains Mono', monospace; overflow-x: auto; max-width: 100%;
+    }
+    .tabela-wiki {
+      width: 100%; border-collapse: collapse; font-size: 13.5px;
+    }
+    .tabela-wiki th, .tabela-wiki td {
+      padding: 10px 12px; border: 1px solid var(--borda); text-align: left; vertical-align: top;
+    }
+    .tabela-wiki th { background: rgba(88,101,242,0.18); color: #fff; font-weight: 900; }
+    .grade-2col {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px;
+    }
+    @media (max-width: 880px) {
+      .container-wiki { grid-template-columns: 1fr; }
+      .menu-lateral-wiki { position: static; }
+    }
+ </style>
+</head>
+<body>
+ <header class="topo-wiki">
+ <div class="topo-wiki-inner">
+ <a class="marca-wiki" href="../">
+ <span class="ms" style="color:#7DF5E6;font-size:26px">menu_book</span>
+ <span>Blo<b>cord</b> Wiki <small style="font-size:12px;color:#94A3B8">Guia Visual de Blocos &amp; Rate Limit v10</small></span>
+ </a>
+ <div class="links-wiki">
+ <a href="../">← Página Inicial</a>
+ <a href="./" class="primario"><span class="ms" style="font-size:16px">extension</span> Abrir Editor de Blocos</a>
+ </div>
+ </div>
+ </header>
+
+ <div class="container-wiki">
+ <aside class="menu-lateral-wiki">
+ <b>Índice da Wiki</b>
+ <a href="#intents">1. Intents Seletivas &amp; Comentadas</a>
+ <a href="#bot-simples">2. Nível 1: Bot Simples (!ping e /info)</a>
+ <a href="#bot-intermediario">3. Nível 2: Slash Local (1 Servidor) → Global</a>
+ <a href="#bot-avancado">4. Nível 3: Moderação &amp; Música 48kHz</a>
+ <a href="#rate-limit">5. Muitas Conexões Simultâneas &amp; Rate Limit (429)</a>
+ <a href="#tabela-limites">6. Tabela Oficial de Limites Discord v10</a>
+ </aside>
+
+ <main class="conteudo-wiki">
+ <!-- 1. INTENTS SELETIVAS -->
+ <section class="secao-card" id="intents">
+ <span class="badge-nivel" style="background:rgba(13,148,136,0.2);color:#5EEAD4">Fundamento Obrigatório · Discord Gateway v10</span>
+ <h2>1. Como usar Intents Seletivas (e comentar todas as não usadas)</h2>
+ <p>Na API v10 da Discord, habilitar todas as Intents sem necessidade consome mais memória, gera tráfego inútil no WebSocket e pode bloquear a conexão se o bot não tiver aprovação para Intents Privilegiadas. No <b>Blocord</b>, cada exemplo ativa <b>apenas as Intents necessárias</b> e comenta todas as outras:</p>
+
+ <div class="quadro-blocos">
+ <div class="w-blk hat evt">quando a bandeira verde for clicada</div>
+ <div class="w-blk rst">usar Intents <span class="w-dd">Mínimas (Só Slash / Sem Intents Privilegiadas) </span> (comentar não usadas: <span class="w-dd">sim (recomendado) </span>)</div>
+ </div>
+
+ <pre class="codigo-wiki"># Código Python gerado automaticamente pelo Blocord (comenta todas as Intents não usadas):
+intents = Intents.none()
+intents.guilds = True                      # [ATIVA] Metadados de servidor e Slash Commands
+intents.guild_messages = True              # [ATIVA] Eventos de mensagem no servidor
+intents.message_content = True             # [ATIVA] Necessária apenas para !ping ou filtro de texto
+# intents.guild_presences = False          # [NÃO USADA / COMENTADA] Evita tráfego pesado de status
+# intents.guild_members = False            # [NÃO USADA / COMENTADA] Ative só se usar boas-vindas/cargos
+# intents.guild_voice_states = False       # [NÃO USADA / COMENTADA] Ative só na extensão de Música Voz v8
+# intents.direct_messages = False          # [NÃO USADA / COMENTADA] Bot opera em canais do servidor</pre>
+ </section>
+
+ <!-- 2. BOT SIMPLES -->
+ <section class="secao-card" id="bot-simples">
+ <span class="badge-nivel" style="background:rgba(34,197,94,0.2);color:#86EFAC">Nível 1 · Iniciante</span>
+ <h2>2. Criando um Bot Simples (Comando <code>!ping</code> e <code>/info</code> com Cooldown)</h2>
+ <p>Mesmo no bot mais simples, colocamos o bloco <b>cooldown</b> logo abaixo do evento. Assim, se um usuário clicar 20 vezes seguidas, o bot responde apenas à primeira e avisa que está em resfriamento sem gastar requisições na Discord:</p>
+
+ <div class="quadro-blocos">
+ <div class="w-blk hat evt">ao usar ! <span class="w-in">ping</span></div>
+ <div class="w-blk rl">cooldown de <span class="w-in">3</span> s por <span class="w-dd">usuário </span> (aviso: <span class="w-in">Aguarde 3s para usar !ping novamente.</span>)</div>
+ <div class="w-blk apa">responder <span class="w-rep">juntar <span class="w-in">Pong! </span> com <span class="w-rep">latência (ms)</span></span></div>
+ </div>
+ </section>
+
+ <!-- 3. BOT INTERMEDIÁRIO -->
+ <section class="secao-card" id="bot-intermediario">
+ <span class="badge-nivel" style="background:rgba(88,101,242,0.25);color:#C7D2FE">Nível 2 · Intermediário</span>
+ <h2>3. Fluxo Profissional de Slash Commands: Limpar Antigos → Testar em 1 Servidor → Publicar Global</h2>
+ <p>Comandos Slash globais podem levar até 1 hora no cache da Discord, enquanto comandos registrados em <b>1 Servidor (`Guild ID`)</b> atualizam em <b>0 segundos</b>. Além disso, se você reutilizar o Token de um bot antigo, comandos velhos ficam presos na Discord até serem sobrescritos com <code>[]</code>:</p>
+
+ <div class="quadro-blocos">
+ <div class="w-blk hat evt">quando a bandeira verde for clicada</div>
+ <div class="w-blk evt">limpar Slash <span class="w-dd">local + global </span> (servidor <span class="w-rep">ID do servidor</span>)</div>
+ <div class="w-blk evt">Slash só no servidor <span class="w-rep">ID do servidor</span> (limpar: <span class="w-dd">local + global </span>)</div>
+ </div>
+
+ <p>Depois de testar no seu servidor, crie o comando <code>/global</code> para promover todos os comandos para os outros servidores:</p>
+ <div class="quadro-blocos">
+ <div class="w-blk hat evt">ao usar / <span class="w-in">global</span> (<span class="w-in">Publica os comandos globalmente</span>) <span class="w-dd">local </span></div>
+ <div class="w-blk rl">cooldown de <span class="w-in">15</span> s por <span class="w-dd">servidor </span> (aviso: <span class="w-in">Sincronização global em resfriamento.</span>)</div>
+ <div class="w-blk evt">Slash global (limpar servidor <span class="w-rep">ID do servidor</span>: <span class="w-dd">sim </span>)</div>
+ <div class="w-blk apa">responder <span class="w-in">Comandos publicados globalmente para todos os servidores!</span></div>
+ </div>
+ </section>
+
+ <!-- 4. BOT AVANÇADO -->
+ <section class="secao-card" id="bot-avancado">
+ <span class="badge-nivel" style="background:rgba(214,92,214,0.22);color:#F5D0FE">Nível 3 · Avançado</span>
+ <h2>4. Bot Avançado: Player de Música 48kHz no Navegador (Voice v8 AEAD) &amp; Moderação em Lote</h2>
+ <p>A extensão <b>Voz v8 &amp; Opus</b> toca áudio sintetizado real em 48kHz diretamente no navegador via WebAudio API (com filtros <code>BassBoost +8dB</code>, <code>Nightcore 1.25x</code> e <code>Lo-Fi Radio</code>) e envia o pacote <b>Opcode 4 (`VOICE_STATE_UPDATE`)</b> para o Gateway da Discord:</p>
+
+ <div class="quadro-blocos">
+ <div class="w-blk hat evt">ao usar / <span class="w-in">tocar</span> (<span class="w-in">Toca música 48kHz e aplica BassBoost</span>) <span class="w-dd">local </span></div>
+ <div class="w-blk rst">usar Intents <span class="w-dd">Música &amp; Voz (+ GUILD_VOICE_STATES) </span> (comentar não usadas: <span class="w-dd">sim </span>)</div>
+ <div class="w-blk voz">tocar música no navegador <span class="w-dd">Lo-Fi Chill Beats </span> (<span class="w-in">110</span> BPM)</div>
+ <div class="w-blk voz">filtro de áudio DSP <span class="w-dd">BassBoost (+8dB Graves) </span></div>
+ <div class="w-blk apa">embed <span class="w-in">Tocando Agora</span> texto <span class="w-rep">música atual</span> cor <span class="w-dd">rosa </span></div>
+ </div>
+ </section>
+
+ <!-- 5. MUITAS CONEXÕES SIMULTÂNEAS & RATE LIMIT -->
+ <section class="secao-card" id="rate-limit">
+ <span class="badge-nivel" style="background:rgba(220,38,38,0.25);color:#FCA5A5">Engenharia de Alta Escala · Anti-HTTP 429</span>
+ <h2>5. Como Resolver Muitas Conexões Simultâneas e Rate Limit na Discord</h2>
+ <p>Quando dezenas ou centenas de usuários usam comandos ao mesmo tempo, dois problemas acontecem se o bot não tiver controle de fluxo:</p>
+ <div class="grade-2col">
+ <div style="background:rgba(220,38,38,0.1);border:1px solid rgba(220,38,38,0.35);border-radius:12px;padding:14px">
+ <b style="color:#FCA5A5">Problema 1: HTTP 429 Too Many Requests</b>
+ <p style="margin-top:4px;font-size:13.5px">A Discord permite no máximo <b>5 mensagens a cada 5 segundos por canal</b> e <b>50 requisições REST por segundo globalmente</b>. Se 20 pessoas dispararem comandos no mesmo segundo sem fila, a Discord bloqueia o bot com <code>429 Too Many Requests</code>.</p>
+ </div>
+ <div style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.35);border-radius:12px;padding:14px">
+ <b style="color:#FDE047">Problema 2: Expiração de 3 Segundos da Interação</b>
+ <p style="margin-top:4px;font-size:13.5px">A Discord exige que todo comando Slash receba resposta em até <b>3 segundos</b>. Se o comando ficar esperando na fila anti-RateLimit por 4 segundos sem enviar <code>defer</code>, a interação falha com <code>10062 Unknown Interaction</code>.</p>
+ </div>
+ </div>
+
+ <h3>A Solução de 4 Camadas em Blocos no Blocord</h3>
+ <p>Monte esta pilha no seu comando para suportar picos de conexões simultâneas sem perder nenhuma resposta e sem tomar ban temporário de IP (Cloudflare 1015):</p>
+
+ <div class="quadro-blocos">
+ <div class="w-blk hat evt">ao usar / <span class="w-in">processar_fila</span> (<span class="w-in">Comando seguro para alta concorrência</span>) <span class="w-dd">local </span></div>
+ <div class="w-blk rl">cooldown de <span class="w-in">5</span> s por <span class="w-dd">usuário </span> (aviso: <span class="w-in">Aguarde 5s para usar novamente!</span>)</div>
+ <div class="w-blk rl">limitar a <span class="w-in">3</span> execuções simultâneas</div>
+ <div class="w-blk ctl">adiar resposta (defer)</div>
+ <div class="w-blk rl">auto-retry HTTP 429: esperar Retry-After + <span class="w-in">250</span> ms (máx <span class="w-in">3</span>x)</div>
+ <div class="w-blk cmp">enviar follow-up <span class="w-rep">juntar <span class="w-in">Processado com segurança! Bucket: </span> com <span class="w-rep">requisições restantes no bucket</span></span> (efêmero: <span class="w-dd">não </span>)</div>
+ </div>
+
+ <ol style="margin:4px 0 0;padding-left:20px;color:#CBD5E1;font-size:14px;line-height:1.6">
+ <li><b>Camada 1 — Cooldown na Memória (<code>cooldown de 5s</code>):</b> Barra cliques repetidos instantaneamente na RAM antes de abrir conexão HTTP.</li>
+ <li><b>Camada 2 — Semáforo de Concorrência (<code>limitar a 3 execuções simultâneas</code>):</b> Usa um <code>asyncio.Semaphore(3)</code> (no Python) e fila assíncrona (no navegador) para processar 3 requisições por vez em ordem de chegada.</li>
+ <li><b>Camada 3 — <code>adiar resposta (defer)</code> (Opcode 5):</b> Avisa a Discord em menos de 200ms que o bot recebeu o comando (exibindo <i>"O Bot está pensando..."</i>) e amplia o tempo limite de <b>3 segundos para 15 minutos</b>!</li>
+ <li><b>Camada 4 — Auto-Retry <code>HTTP 429</code> com <code>Retry-After</code> + Jitter:</b> Se qualquer rota retornar <code>429</code>, o motor lê o tempo exato exigido pela Discord no cabeçalho <code>Retry-After</code>, soma um atraso aleatório (<i>jitter</i> de 250ms para não baterem juntas de novo) e reenvia automaticamente.</li>
+ </ol>
+ </section>
+
+ <!-- 6. TABELA DE LIMITES -->
+ <section class="secao-card" id="tabela-limites">
+ <h2>6. Tabela Oficial de Rate Limits da Discord API v10</h2>
+ <div style="overflow-x:auto">
+ <table class="tabela-wiki">
+ <thead>
+ <tr>
+ <th>Rota / Operação na Discord</th>
+ <th>Limite Oficial da Discord</th>
+ <th>Bloco do Blocord que Resolve</th>
+ </tr>
+ </thead>
+ <tbody>
+ <tr>
+ <td><b>Limite Global REST</b> (todas as rotas)</td>
+ <td><code>50 requisições / segundo</code> por bot</td>
+ <td><code>fila anti-RateLimit: máx 40 req/s · simultâneas 3</code></td>
+ </tr>
+ <tr>
+ <td><b>Enviar Mensagens</b> (<code>POST /channels/{id}/messages</code>)</td>
+ <td><code>5 mensagens / 5 segundos</code> por canal</td>
+ <td><code>cooldown de 5s</code> + <code>agrupar envios em lote</code></td>
+ </tr>
+ <tr>
+ <td><b>Apagar Mensagens</b> (<code>DELETE /messages</code> vs <code>bulk-delete</code>)</td>
+ <td>1 por 1 estoura em 5 msgs; em lote apaga 100 de uma vez</td>
+ <td><code>limpar 20 mensagens</code> (usa <code>POST /messages/bulk-delete</code>)</td>
+ </tr>
+ <tr>
+ <td><b>Responder Comando Slash</b> (<code>POST /interactions/.../callback</code>)</td>
+ <td>Máximo de <code>3 segundos</code> após o clique</td>
+ <td><code>adiar resposta (defer)</code> + <code>enviar follow-up</code> (até 15 min)</td>
+ </tr>
+ <tr>
+ <td><b>Registrar Comandos Slash</b> (<code>PUT /applications/.../commands</code>)</td>
+ <td><code>200 criações / dia</code> por servidor</td>
+ <td>Sincronizar apenas 1 vez no bloco <code>quando a bandeira verde for clicada</code></td>
+ </tr>
+ <tr>
+ <td><b>Login no Gateway WebSocket</b> (<code>Opcode 2 Identify</code>)</td>
+ <td><code>1 Identify a cada 5 segundos</code> (máx 1000/dia)</td>
+ <td>Reuso automático de sessão WebSocket no <code>runtime-discord.js</code></td>
+ </tr>
+ </tbody>
+ </table>
+ </div>
+ </section>
+ </main>
+ </div>
+ <footer style="border-top:1px solid rgba(255,255,255,0.1);padding:24px 20px;text-align:center;font-size:13.5px;color:#94A3B8">
+ <div style="max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
+ <div><b>Blocord Studio</b> · Plataformas integradas: <a href="https://ardublockstudio.web.app/" target="_blank" rel="noopener noreferrer" style="color:#7DF5E6">ArduBlock</a> · <a href="http://blocosiastudio.app/" target="_blank" rel="noopener noreferrer" style="color:#7DF5E6">BlocosIA</a> · <a href="http://vector3dpro.app/" target="_blank" rel="noopener noreferrer" style="color:#7DF5E6">Vector3D Pro</a> · <a href="https://tinkerkids.web.app/" target="_blank" rel="noopener noreferrer" style="color:#7DF5E6">TinkerKids</a> · <a href="https://appwebstudio.web.app/" target="_blank" rel="noopener noreferrer" style="color:#7DF5E6">AppWeb</a> · <a href="http://violaoprostudio.web.app/" target="_blank" rel="noopener noreferrer" style="color:#7DF5E6">ViolãoPro</a></div>
+ <div><a href="https://www.youtube.com/@prof.iagolira" target="_blank" rel="noopener noreferrer" style="color:#FCA5A5;font-weight:800;text-decoration:none">Canal Oficial: youtube.com/@prof.iagolira</a></div>
+ </div>
+ </footer>
+</body>
+</html>

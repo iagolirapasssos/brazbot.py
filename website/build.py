@@ -132,6 +132,11 @@ def main() -> None:
                  "github.js", "editor.js", "manifest.webmanifest"):
         shutil.copy(SITE_SRC / name, out / name)
     shutil.copytree(SITE_SRC / "vendor", out / "vendor")
+    shutil.copytree(
+        SITE_SRC / "blocks",
+        out / "blocks",
+        ignore=shutil.ignore_patterns("runtime", "tests", "__pycache__"),
+    )
     shutil.copy(ROOT / "logo" / "logo.webp", out / "logo.webp")
     shutil.copy(ROOT / "logo" / "logo-min.png", out / "logo.png")
 

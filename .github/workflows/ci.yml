@@ -66,5 +66,12 @@ jobs:
           pip install -e . python-dotenv pyyaml
           python -c "import yaml; yaml.safe_load(open('/tmp/generated-bot/.github/workflows/run-bot.yml'))"
           cd /tmp/generated-bot && python -c "import runpy; runpy.run_path('bot.py', run_name='check')"
+      - name: Blocks editor generates bots that run
+        run: |
+          pip install pyflakes
+          node website/blocks/tests/generate.mjs /tmp/blocks-bots
+          python -m pyflakes /tmp/blocks-bots/examples.py /tmp/blocks-bots/all_blocks.py
+          python -W error::DeprecationWarning website/blocks/tests/run_generated.py /tmp/blocks-bots/examples.py
+          python -W error::DeprecationWarning website/blocks/tests/run_generated.py /tmp/blocks-bots/all_blocks.py
       - name: Build the site
-        run: python website/build.py --out _site && test -f _site/editor.html && test -f _site/vendor/codemirror.bundle.js
+        run: python website/build.py --out _site && test -f _site/editor.html && test -f _site/vendor/codemirror.bundle.js && test -f _site/blocks/index.html

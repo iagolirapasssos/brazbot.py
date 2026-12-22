@@ -38,7 +38,7 @@ logger = logging.getLogger(__name__)
 
 API_VERSION = 10
 BASE_URL = f"https://discord.com/api/v{API_VERSION}"
-LIBRARY_URL = "https://github.com/BosonsHiggs/brazbot.py"
+LIBRARY_URL = "https://github.com/iagolirapasssos/brazbot.py"
 LIBRARY_VERSION = __version__
 USER_AGENT = f"DiscordBot ({LIBRARY_URL}, {LIBRARY_VERSION})"
 

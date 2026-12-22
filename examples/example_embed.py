@@ -29,7 +29,7 @@ async def send_embed_command(ctx):
     embed = Embed(
         title="Sample Embed",
         description="This is an example of an embed.",
-        url="https://github.com/BosonsHiggs/brazbot.py/",
+        url="https://github.com/iagolirapasssos/brazbot.py/",
         color=0x00ff00
     ).set_timestamp().set_footer(
         text="Footer Text",
@@ -40,7 +40,7 @@ async def send_embed_command(ctx):
         url="https://i.imgur.com/hLTgRY1.png"
     ).set_author(
         name="Author Name",
-        url="https://github.com/BosonsHiggs/brazbot.py/",
+        url="https://github.com/iagolirapasssos/brazbot.py/",
         icon_url="https://i.imgur.com/hLTgRY1.png"
     ).add_field(
         name="Field 1", value="Value 1", inline=False

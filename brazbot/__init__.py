@@ -1,6 +1,6 @@
 """
 brazbot.py — Universal, native, asynchronous Python library for building bots on Discord API v10 and Voice Gateway v8.
-Official repository: https://github.com/BosonsHiggs/brazbot.py
+Official repository: https://github.com/iagolirapasssos/brazbot.py
 """
 
 from brazbot.attachments import Attachment

@@ -17,7 +17,7 @@ async def card_cmd(ctx: CommandContext):
             Button(
                 label="GitHub Repository",
                 style=ButtonStyle.LINK,
-                url="https://github.com/BosonsHiggs/brazbot.py",
+                url="https://github.com/iagolirapasssos/brazbot.py",
             )
         )
     )

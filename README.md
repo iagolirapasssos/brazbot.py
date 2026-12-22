@@ -2,10 +2,10 @@
 
 [![PyPI](https://img.shields.io/pypi/v/brazbot.svg)](https://pypi.org/project/brazbot/)
 [![Python](https://img.shields.io/pypi/pyversions/brazbot.svg)](https://pypi.org/project/brazbot/)
-[![CI](https://github.com/BosonsHiggs/brazbot.py/actions/workflows/ci.yml/badge.svg)](https://github.com/BosonsHiggs/brazbot.py/actions/workflows/ci.yml)
-[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-5865F2.svg)](https://bosonshiggs.github.io/brazbot.py/)
+[![CI](https://github.com/iagolirapasssos/brazbot.py/actions/workflows/ci.yml/badge.svg)](https://github.com/iagolirapasssos/brazbot.py/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-5865F2.svg)](https://iagolirapasssos.github.io/brazbot.py/)
 
-**Website and documentation:** https://bosonshiggs.github.io/brazbot.py/
+**Website and documentation:** https://iagolirapasssos.github.io/brazbot.py/
 
 **Production-ready native Python library for Discord API v10 and Voice Gateway v8 — built from scratch with zero third-party Discord library dependencies.**
 
@@ -19,7 +19,7 @@
 
 * **Compliant with Discord API Library Guidelines (`meew0` specification)**:
 
-  * Explicit `DiscordBot (https://github.com/BosonsHiggs/brazbot.py, 2.0.0)` `User-Agent` header on every request.
+  * Explicit `DiscordBot (https://github.com/iagolirapasssos/brazbot.py, 2.0.0)` `User-Agent` header on every request.
 
   * Pre-emptive per-bucket rate limiting (`X-RateLimit-Bucket`, `X-RateLimit-Remaining`, `X-RateLimit-Reset-After`) keyed by `(method, route_template, major_parameter)` (`channel_id`, `guild_id`, `webhook_id`), plus global `asyncio.Event` lock and `429 Too Many Requests` backoff.
 
@@ -70,13 +70,13 @@ pip install "brazbot[speed]"
 Or install the development version straight from GitHub:
 
 ```
-pip install git+https://github.com/BosonsHiggs/brazbot.py.git
+pip install git+https://github.com/iagolirapasssos/brazbot.py.git
 ```
 
 You can also clone the repository and install locally or in editable development mode:
 
 ```
-git clone https://github.com/BosonsHiggs/brazbot.py.git
+git clone https://github.com/iagolirapasssos/brazbot.py.git
 cd brazbot.py
 pip install .
 # or for development:
@@ -129,7 +129,7 @@ if __name__ == "__main__":
 
 ## Full Server Moderation Example (Anti-Flood, Bulk Delete & Profanity Filter)
 
-See [examples/example_moderation_bot.py](https://github.com/BosonsHiggs/brazbot.py/blob/main/examples/example_moderation_bot.py) for a complete moderation bot featuring:
+See [examples/example_moderation_bot.py](https://github.com/iagolirapasssos/brazbot.py/blob/main/examples/example_moderation_bot.py) for a complete moderation bot featuring:
 
 * **Automatic flood removal** via `AntiFloodManager` + `BatchDeleteQueue` (deletes up to 100 flood messages in a single `bulk-delete` HTTP request).
 
@@ -220,4 +220,4 @@ pytest
 
 ## License
 
-Released under the [MIT License](https://github.com/BosonsHiggs/brazbot.py/blob/main/LICENSE).
+Released under the [MIT License](https://github.com/iagolirapasssos/brazbot.py/blob/main/LICENSE).

@@ -47,11 +47,11 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/BosonsHiggs/brazbot.py"
-Repository = "https://github.com/BosonsHiggs/brazbot.py"
-Issues = "https://github.com/BosonsHiggs/brazbot.py/issues"
-Documentation = "https://bosonshiggs.github.io/brazbot.py/"
-Changelog = "https://github.com/BosonsHiggs/brazbot.py/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/iagolirapasssos/brazbot.py"
+Repository = "https://github.com/iagolirapasssos/brazbot.py"
+Issues = "https://github.com/iagolirapasssos/brazbot.py/issues"
+Documentation = "https://iagolirapasssos.github.io/brazbot.py/"
+Changelog = "https://github.com/iagolirapasssos/brazbot.py/blob/main/CHANGELOG.md"
 
 [project.scripts]
 brazbot = "brazbot.cli:main"

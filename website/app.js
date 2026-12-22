@@ -321,7 +321,7 @@ class MeuBot(Bot):
   }
 
   /* ---------------- API reference ---------------- */
-  const GH = "https://github.com/BosonsHiggs/brazbot.py/blob/main/";
+  const GH = "https://github.com/iagolirapasssos/brazbot.py/blob/main/";
   function renderApiList(filter = "") {
     const q = filter.trim().toLowerCase();
     const html = D.api.map((m) => {

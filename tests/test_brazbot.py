@@ -52,7 +52,7 @@ class TestBrazBotCore(unittest.TestCase):
         """Verify meew0 User-Agent specification compliance."""
         self.assertEqual(__version__, "2.0.0")
         self.assertTrue(
-            USER_AGENT.startswith("DiscordBot (https://github.com/BosonsHiggs/brazbot.py, 2.0.0)")
+            USER_AGENT.startswith("DiscordBot (https://github.com/iagolirapasssos/brazbot.py, 2.0.0)")
         )
 
     def test_snowflake_parsing(self):

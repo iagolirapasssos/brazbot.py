@@ -19,7 +19,6 @@ from brazbot import (
     Member,
     ModerationCog,
     MusicCog,
-    Poll,
     RoleSelect,
     UserSelect,
     UtilityCog,

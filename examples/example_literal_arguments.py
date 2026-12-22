@@ -50,4 +50,5 @@ async def main():
     await bot.start()
 
 # Run the bot asynchronously
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

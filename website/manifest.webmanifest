@@ -1,0 +1,9 @@
+{
+  "name": "brazbot.py",
+  "short_name": "brazbot",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#1f6fd6",
+  "icons": [{ "src": "logo.png", "sizes": "1024x1024", "type": "image/png" }]
+}

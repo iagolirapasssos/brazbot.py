@@ -5,7 +5,7 @@ Demonstrates creating native Discord Polls and AutoMod rules via Discord API v10
 """
 
 import os
-from brazbot import AutoModRule, Bot, CommandContext, Intents, Poll
+from brazbot import Bot, CommandContext, Intents, Poll
 
 bot = Bot(token=os.getenv("DISCORD_TOKEN", ""), command_prefix="!", intents=Intents.default())
 

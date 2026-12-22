@@ -1,14 +1,15 @@
 [build-system]
-requires = ["setuptools>=68.0", "wheel"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "brazbot"
-version = "2.0.0"
+dynamic = ["version"]
 description = "Production-ready native Python library for Discord API v10 and Voice Gateway v8 with zero third-party Discord dependencies."
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     {name = "BosonsHiggs"}
 ]
@@ -16,11 +17,14 @@ keywords = ["discord", "api-v10", "voice-v8", "bot", "slash-commands", "moderati
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Topic :: Communications :: Chat",
+    "Topic :: Multimedia :: Sound/Audio",
+    "Topic :: Software Development :: Libraries :: Python Modules",
     "Typing :: Typed",
 ]
 dependencies = [
@@ -37,9 +41,33 @@ speed = [
 ]
 dev = [
     "pytest>=8.0.0",
+    "ruff>=0.6.0",
+    "build>=1.2.0",
+    "twine>=5.0.0",
 ]
 
 [project.urls]
 Homepage = "https://github.com/BosonsHiggs/brazbot.py"
 Repository = "https://github.com/BosonsHiggs/brazbot.py"
 Issues = "https://github.com/BosonsHiggs/brazbot.py/issues"
+Documentation = "https://bosonshiggs.github.io/brazbot.py/"
+Changelog = "https://github.com/BosonsHiggs/brazbot.py/blob/main/CHANGELOG.md"
+
+[project.scripts]
+brazbot = "brazbot.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "brazbot._version.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["brazbot*"]
+
+[tool.setuptools.package-data]
+brazbot = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"

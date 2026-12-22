@@ -1,9 +1,8 @@
-import json
 import asyncio
 import logging
 import os
 from brazbot.bot import DiscordBot
-from brazbot.decorators import is_admin, sync_slash_commands, rate_limit, describe
+from brazbot.decorators import sync_slash_commands, rate_limit, describe
 from brazbot.autocomplete import autocomplete_command
 
 # Define os intents necessários
@@ -51,13 +50,15 @@ async def autocomplete_query(interaction):
     options = interaction['data']['options']
     focused_option = next((opt for opt in options if opt.get('focused')), None)
     if focused_option:
-        query = focused_option['value']
-        suggestions = [
+        query = str(focused_option.get('value', '')).lower()
+        all_suggestions = [
             {"name": "Suggestion 1", "value": "suggestion_1"},
             {"name": "Suggestion 2", "value": "suggestion_2"},
             {"name": "Suggestion 3", "value": "suggestion_3"}
         ]
-        
+        # Only offer the suggestions that match what the user is typing
+        suggestions = [s for s in all_suggestions if query in s["name"].lower()] or all_suggestions
+
         await bot.command_handler.send_autocomplete_response(interaction, suggestions)
 
 bot.command_handler.register_autocomplete(autocomplete_query, "search", "query")

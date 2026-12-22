@@ -3,7 +3,6 @@ Channel models for Discord API v10 (Channel, TextChannel, VoiceChannel, StageCha
 CategoryChannel, ForumChannel, MediaChannel, DMChannel).
 """
 
-import asyncio
 import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Dict, List, Optional, Union

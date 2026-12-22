@@ -28,7 +28,7 @@ from brazbot.channels import (
 )
 from brazbot.cogs import Cog
 from brazbot.cogs_builtin import FunCog, ModerationCog, MusicCog, UtilityCog
-from brazbot.commands import CommandContext, CommandHandler, command
+from brazbot.commands import CommandContext, CommandHandler, InteractionContext, command
 from brazbot.decorators import (
     cooldown,
     describe,
@@ -136,6 +136,7 @@ __license__ = "MIT"
 
 __all__ = [
     "__version__",
+    "InteractionContext",
     "API_VERSION",
     "BASE_URL",
     "USER_AGENT",

@@ -2,9 +2,8 @@ import asyncio
 import os
 import logging
 from brazbot.bot import DiscordBot
-from brazbot.decorators import is_admin, sync_slash_commands, rate_limit
+from brazbot.decorators import sync_slash_commands, rate_limit
 from brazbot.utils import create_embed, format_command_response
-from brazbot.file import File
 
 # Define os intents necessários
 intents = ["GUILD_MESSAGES", "MESSAGE_CONTENT"]

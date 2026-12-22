@@ -12,6 +12,7 @@ Implements:
 """
 
 import asyncio
+import copy
 import json
 import logging
 import re
@@ -22,6 +23,7 @@ from typing import Any, Dict, List, Optional
 import aiohttp
 from aiohttp import FormData
 
+from brazbot._version import __version__
 from brazbot.errors import (
     BadRequest,
     DiscordServerError,
@@ -37,7 +39,7 @@ logger = logging.getLogger(__name__)
 API_VERSION = 10
 BASE_URL = f"https://discord.com/api/v{API_VERSION}"
 LIBRARY_URL = "https://github.com/BosonsHiggs/brazbot.py"
-LIBRARY_VERSION = "2.0.0"
+LIBRARY_VERSION = __version__
 USER_AGENT = f"DiscordBot ({LIBRARY_URL}, {LIBRARY_VERSION})"
 
 # Regular expressions to extract Discord major route parameters
@@ -143,7 +145,7 @@ class HTTPClient:
     def _get_bucket(self, route_key: str) -> RateLimitBucket:
         bucket_hash = self._route_to_bucket_hash.get(route_key)
         if bucket_hash:
-            major_part = route_key.split(":", 2)[-1].split("/")[:3]
+            major_part = route_key.split(":", 1)[-1].split("/")[:3]
             major_scope = "/".join(major_part)
             full_bucket_id = f"{bucket_hash}:{major_scope}"
         else:
@@ -276,7 +278,7 @@ class HTTPClient:
 
                 if normalized_files:
                     form = FormData()
-                    payload = dict(json_data) if isinstance(json_data, dict) else {}
+                    payload = copy.deepcopy(json_data) if isinstance(json_data, dict) else {}
                     attachments_meta = []
                     for i, nf in enumerate(normalized_files):
                         att_meta: Dict[str, Any] = {"id": i, "filename": nf["filename"]}

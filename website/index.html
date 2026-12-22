@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>brazbot.py — native Python library for Discord bots</title>
+<meta name="description" content="brazbot.py: a native, asynchronous Python library for Discord API v10 and Voice Gateway v8. Slash commands, components, moderation, music and voice.">
+<meta property="og:title" content="brazbot.py">
+<meta property="og:description" content="Native Python library for Discord API v10 and Voice Gateway v8.">
+<meta property="og:image" content="logo.png">
+<meta name="theme-color" content="#1f6fd6">
+<link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/" aria-label="brazbot home">
+    <img src="logo.webp" alt="" width="32" height="32">
+    <span>brazbot<span class="muted">.py</span></span>
+    <span class="pill" id="version-pill">v{{VERSION}}</span>
+  </a>
+  <nav class="nav" id="nav">
+    <a href="#/" data-route="home" data-i18n="nav.home">Home</a>
+    <a href="#/guide" data-route="guide" data-i18n="nav.guide">Guide</a>
+    <a href="#/api" data-route="api" data-i18n="nav.api">API reference</a>
+    <a href="#/examples" data-route="examples" data-i18n="nav.examples">Examples</a>
+    <a href="#/builder" data-route="builder" data-i18n="nav.builder">Bot builder</a>
+  </nav>
+  <div class="actions">
+    <button class="icon-btn" id="lang-btn" title="Language" aria-label="Language"><span class="ms">translate</span><span id="lang-label">EN</span></button>
+    <button class="icon-btn" id="theme-btn" title="Theme" aria-label="Theme"><span class="ms" id="theme-icon">dark_mode</span></button>
+    <a class="icon-btn" href="https://github.com/BosonsHiggs/brazbot.py" target="_blank" rel="noopener" title="GitHub"><span class="ms">code</span><span>GitHub</span></a>
+    <button class="icon-btn menu-btn" id="menu-btn" aria-label="Menu"><span class="ms">menu</span></button>
+  </div>
+</header>
+
+<main id="app">
+  <!-- HOME -->
+  <section class="view" id="view-home">
+    <div class="hero">
+      <div class="hero-text">
+        <h1 data-i18n="hero.title">Build Discord bots in pure, modern Python.</h1>
+        <p class="lead" data-i18n="hero.lead">brazbot.py talks directly to Discord API v10 and Voice Gateway v8. No wrapper libraries: slash commands, components, moderation, music and voice in one async package.</p>
+        <div class="install">
+          <code id="install-cmd">pip install brazbot</code>
+          <button class="copy" data-copy="#install-cmd" title="Copy"><span class="ms">content_copy</span></button>
+        </div>
+        <div class="cta">
+          <a class="btn primary" href="#/guide"><span class="ms">rocket_launch</span><span data-i18n="hero.start">Get started</span></a>
+          <a class="btn" href="#/builder"><span class="ms">construction</span><span data-i18n="hero.builder">Build a bot</span></a>
+          <a class="btn" href="https://pypi.org/project/brazbot/" target="_blank" rel="noopener"><span class="ms">inventory_2</span>PyPI</a>
+        </div>
+      </div>
+      <div class="hero-art"><img src="logo.webp" alt="brazbot logo" width="280" height="280"></div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <h2 data-i18n="features.title">What is inside</h2>
+    <div class="grid features">
+      <article class="card"><span class="ms big">bolt</span><h3 data-i18n="f1.t">Native API v10</h3><p data-i18n="f1.d">HTTP and Gateway clients written from scratch with aiohttp. Heartbeat, resume, zlib-stream and sharding.</p></article>
+      <article class="card"><span class="ms big">speed</span><h3 data-i18n="f2.t">Smart rate limits</h3><p data-i18n="f2.d">Per-bucket pre-emptive waits keyed by route and major parameter, plus a global lock. Fewer 429 errors.</p></article>
+      <article class="card"><span class="ms big">terminal</span><h3 data-i18n="f3.t">Slash and prefix commands</h3><p data-i18n="f3.d">One decorator for both. Options come from type hints: Member, Role, channels, attachments, Literal choices.</p></article>
+      <article class="card"><span class="ms big">widgets</span><h3 data-i18n="f4.t">Components v2</h3><p data-i18n="f4.d">Buttons, select menus, modals, containers, sections, media galleries and polls.</p></article>
+      <article class="card"><span class="ms big">shield</span><h3 data-i18n="f5.t">Moderation engine</h3><p data-i18n="f5.d">Anti-flood, profanity filter with anti-evasion, bulk delete of up to 100 messages per call and AutoMod sync.</p></article>
+      <article class="card"><span class="ms big">graphic_eq</span><h3 data-i18n="f6.t">Voice and music</h3><p data-i18n="f6.d">Voice Gateway v8 with AEAD encryption, native Opus, FFmpeg audio and a yt-dlp music player.</p></article>
+    </div>
+
+    <h2 data-i18n="quick.title">Your first bot</h2>
+    <pre class="code" data-lang="python" id="quick-code"></pre>
+  </section>
+
+  <!-- GUIDE -->
+  <section class="view" id="view-guide">
+    <div class="layout">
+      <aside class="side" id="guide-toc"></aside>
+      <article class="content" id="guide-content"></article>
+    </div>
+  </section>
+
+  <!-- API -->
+  <section class="view" id="view-api">
+    <div class="layout">
+      <aside class="side">
+        <div class="search"><span class="ms">search</span><input id="api-search" type="search" placeholder="Search classes and methods" data-i18n-ph="api.search"></div>
+        <div id="api-modules"></div>
+      </aside>
+      <article class="content" id="api-content"></article>
+    </div>
+  </section>
+
+  <!-- EXAMPLES -->
+  <section class="view" id="view-examples">
+    <div class="layout">
+      <aside class="side">
+        <div class="search"><span class="ms">search</span><input id="ex-search" type="search" placeholder="Filter examples" data-i18n-ph="ex.search"></div>
+        <div id="ex-list"></div>
+      </aside>
+      <article class="content" id="ex-content"></article>
+    </div>
+  </section>
+
+  <!-- BUILDER -->
+  <section class="view" id="view-builder">
+    <h1 data-i18n="b.title">Bot builder</h1>
+    <p class="lead" data-i18n="b.lead">Pick what your bot should do and copy a ready-to-run bot.py. Nothing leaves your browser.</p>
+    <div class="builder">
+      <form class="card form" id="builder-form" autocomplete="off">
+        <label><span data-i18n="b.prefix">Prefix for text commands</span><input name="prefix" value="!" maxlength="5"></label>
+        <label><span data-i18n="b.guild">Test server ID (optional, syncs commands instantly)</span><input name="guild" placeholder="123456789012345678" inputmode="numeric"></label>
+        <fieldset>
+          <legend data-i18n="b.features">Features</legend>
+          <label class="check"><input type="checkbox" name="ping" checked><span data-i18n="b.ping">/ping with latency</span></label>
+          <label class="check"><input type="checkbox" name="embed" checked><span data-i18n="b.embed">/info with an embed</span></label>
+          <label class="check"><input type="checkbox" name="choices"><span data-i18n="b.choices">/color with fixed choices</span></label>
+          <label class="check"><input type="checkbox" name="buttons"><span data-i18n="b.buttons">Button that answers when clicked</span></label>
+          <label class="check"><input type="checkbox" name="welcome"><span data-i18n="b.welcome">Welcome message for new members</span></label>
+          <label class="check"><input type="checkbox" name="moderation"><span data-i18n="b.moderation">Built-in moderation commands (ModerationCog)</span></label>
+          <label class="check"><input type="checkbox" name="music"><span data-i18n="b.music">Built-in music commands (MusicCog)</span></label>
+          <label class="check"><input type="checkbox" name="errors" checked><span data-i18n="b.errors">Friendly error messages (on_command_error)</span></label>
+        </fieldset>
+      </form>
+      <div class="builder-out">
+        <div class="out-head">
+          <span class="file"><span class="ms">description</span>bot.py</span>
+          <span class="spacer"></span>
+          <button class="btn small" id="b-copy"><span class="ms">content_copy</span><span data-i18n="copy">Copy</span></button>
+          <button class="btn small primary" id="b-download"><span class="ms">download</span><span data-i18n="download">Download</span></button>
+        </div>
+        <pre class="code" id="builder-code"></pre>
+        <div class="card note" id="builder-steps"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>brazbot.py v{{VERSION}} · MIT License · <a href="https://github.com/BosonsHiggs/brazbot.py" target="_blank" rel="noopener">GitHub</a> · <a href="https://pypi.org/project/brazbot/" target="_blank" rel="noopener">PyPI</a> · <a href="https://github.com/BosonsHiggs/brazbot.py/releases" target="_blank" rel="noopener" data-i18n="releases">Releases</a></span>
+</footer>
+<div class="toast" id="toast"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

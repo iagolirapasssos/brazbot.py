@@ -158,6 +158,20 @@ class DiscordBot:
 
     # ==================== INTENTS, EVENTS, COMMANDS, AND COGS ====================
 
+    def _spawn(self, coro: Any) -> "asyncio.Task[Any]":
+        """Creates a background task, keeps a strong reference to it and logs its errors."""
+        task = asyncio.ensure_future(coro)
+        tasks = self.__dict__.setdefault("_background_tasks", set())
+        tasks.add(task)
+
+        def _done(t: "asyncio.Task[Any]") -> None:
+            tasks.discard(t)
+            if not t.cancelled() and t.exception() is not None:
+                logger.error("Unhandled error in background task", exc_info=t.exception())
+
+        task.add_done_callback(_done)
+        return task
+
     def calculate_intents(self, intents: Union[None, int, Intents, Iterable[str]]) -> int:
         return Intents.resolve(intents)
 
@@ -289,8 +303,15 @@ class DiscordBot:
         if not self.heartbeat_interval:
             return
         await asyncio.sleep((self.heartbeat_interval / 1000.0) * random.uniform(0.1, 0.5))
+        self._heartbeat_acked = True
         while not ws.closed and not self._closing:
             try:
+                if not getattr(self, "_heartbeat_acked", True):
+                    # No HEARTBEAT_ACK since the last beat: zombied connection. Reconnect and RESUME.
+                    logger.warning("No HEARTBEAT_ACK received; reconnecting to the Gateway.")
+                    await ws.close(code=4000)
+                    return
+                self._heartbeat_acked = False
                 self._last_heartbeat_sent = time.perf_counter()
                 await ws.send_json({"op": 1, "d": self.sequence})
                 await asyncio.sleep(self.heartbeat_interval / 1000.0)
@@ -388,10 +409,11 @@ class DiscordBot:
             if self.heartbeat_task:
                 self.heartbeat_task.cancel()
             if self._ws:
-                self.heartbeat_task = asyncio.create_task(self.send_heartbeat(self._ws))
+                self.heartbeat_task = self._spawn(self.send_heartbeat(self._ws))
 
         # Opcode 11: HEARTBEAT_ACK
         elif op == 11:
+            self._heartbeat_acked = True
             if self._last_heartbeat_sent > 0:
                 self.latency = time.perf_counter() - self._last_heartbeat_sent
 
@@ -404,7 +426,8 @@ class DiscordBot:
         elif op == 7:
             logger.info("Gateway requested RECONNECT (Opcode 7). Reconnecting with RESUME...")
             if self._ws and not self._ws.closed:
-                await self._ws.close()
+                # Close codes 1000/1001 invalidate the session; a 4xxx code keeps it resumable.
+                await self._ws.close(code=4000)
 
         # Opcode 9: INVALID_SESSION
         elif op == 9:
@@ -435,9 +458,9 @@ class DiscordBot:
                 sync_gid = getattr(self, "_sync_guild_id", None)
                 if isinstance(sync_gid, list):
                     for gid in sync_gid:
-                        asyncio.create_task(self.command_handler.sync_commands(guild_id=gid))
+                        self._spawn(self.command_handler.sync_commands(guild_id=gid))
                 else:
-                    asyncio.create_task(self.command_handler.sync_commands(guild_id=sync_gid))
+                    self._spawn(self.command_handler.sync_commands(guild_id=sync_gid))
             await self.event_handler.handle_event({"t": "on_ready", "d": d})
 
         elif t == "RESUMED":
@@ -459,20 +482,19 @@ class DiscordBot:
                 if uid and vs.get("channel_id"):
                     vs["guild_id"] = gid
                     g_vs[uid] = vs
-            asyncio.create_task(
+            self._spawn(
                 self.event_handler.handle_event({"t": "on_guild_create", "d": d})
             )
 
         elif t == "MESSAGE_CREATE" and isinstance(d, dict):
-            asyncio.create_task(self.event_handler.handle_event(message))
-            asyncio.create_task(
+            self._spawn(
                 self.event_handler.handle_event({"t": "on_message_create", "d": d})
             )
-            asyncio.create_task(self.command_handler.handle_command(message))
+            self._spawn(self.command_handler.handle_command(message))
 
         elif t == "VOICE_SERVER_UPDATE" and isinstance(d, dict):
             self.voice_server_endpoint = d.get("endpoint")
-            asyncio.create_task(
+            self._spawn(
                 self.event_handler.handle_event({"t": "on_voice_server_update", "d": d})
             )
 
@@ -487,7 +509,7 @@ class DiscordBot:
                     g_vs.pop(uid, None)
             if "endpoint" in d:
                 self.voice_server_endpoint = d["endpoint"]
-            asyncio.create_task(
+            self._spawn(
                 self.event_handler.handle_event({"t": "on_voice_state_update", "d": d})
             )
 
@@ -499,37 +521,36 @@ class DiscordBot:
             # Type 3: Message Component (Button / Select Menu)
             if interaction_type == 3:
                 if custom_id and custom_id in self.component_callbacks:
-                    asyncio.create_task(self.component_callbacks[custom_id](d))
+                    self._spawn(self.component_callbacks[custom_id](d))
                 await self.event_handler.handle_event(
                     {"t": "on_interaction_create", "d": d}
                 )
             # Type 4: Autocomplete
             elif interaction_type == 4:
-                asyncio.create_task(self.command_handler.handle_autocomplete(d))
+                self._spawn(self.command_handler.handle_autocomplete(d))
                 await self.event_handler.handle_event(
                     {"t": "on_interaction_create", "d": d}
                 )
             # Type 5: Modal Submit
             elif interaction_type == 5:
                 if custom_id and custom_id in self.modal_callbacks:
-                    asyncio.create_task(self.modal_callbacks[custom_id](d))
+                    self._spawn(self.modal_callbacks[custom_id](d))
                 await self.event_handler.handle_event(
                     {"t": "on_interaction_create", "d": d}
                 )
             # Type 2: Application Command (Slash / Context Menu)
             else:
-                asyncio.create_task(self.event_handler.handle_event(message))
-                asyncio.create_task(
+                self._spawn(
                     self.event_handler.handle_event({"t": "on_interaction_create", "d": d})
                 )
-                asyncio.create_task(self.command_handler.handle_command(message))
+                self._spawn(self.command_handler.handle_command(message))
 
         elif t == "GUILD_AUDIT_LOG_ENTRY_CREATE" and isinstance(d, dict):
             action_type = d.get("action_type")
             matched_enum = next(
                 (ev for ev in EventTypes if ev.value == action_type), None
             )
-            asyncio.create_task(
+            self._spawn(
                 self.event_handler.handle_event(
                     {
                         "t": "on_audit_log_entry",
@@ -543,7 +564,7 @@ class DiscordBot:
             )
 
         elif t in self.eventtypes and isinstance(d, dict):
-            asyncio.create_task(
+            self._spawn(
                 self.event_handler.handle_event(
                     {
                         "t": "on_audit_log_entry",
@@ -560,7 +581,7 @@ class DiscordBot:
             await self.event_handler.handle_event({"t": "on_error", "d": d})
 
         elif t:
-            asyncio.create_task(self.event_handler.handle_event(message))
+            self._spawn(self.event_handler.handle_event(message))
 
         # Resolve `wait_for` futures
         for future, check in list(self.wait_for_futures):
@@ -580,10 +601,10 @@ class DiscordBot:
             self.headers["Authorization"] = f"Bot {token}"
 
         self._closing = False
-        self._cleanup_task = asyncio.create_task(self._cache_cleanup_task())
+        self._cleanup_task = self._spawn(self._cache_cleanup_task())
         await self.setup_hook()
 
-        self._listener_task = asyncio.create_task(self.message_listener())
+        self._listener_task = self._spawn(self.message_listener())
 
         while not self._closing:
             try:
@@ -639,6 +660,12 @@ class DiscordBot:
 
                         if self.heartbeat_task:
                             self.heartbeat_task.cancel()
+
+                        # Session can no longer be resumed: identify again on the next connection
+                        if ws.close_code in (4007, 4009):
+                            self.session_id = None
+                            self.sequence = None
+                            self.endpoint = self.default_endpoint
 
                         # Fatal Discord Gateway close codes that must not reconnect
                         if ws.close_code in (4004, 4010, 4011, 4012, 4013, 4014):

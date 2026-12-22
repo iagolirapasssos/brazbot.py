@@ -36,15 +36,18 @@ class EventHandler:
         raw_type = message.get("t") or ""
         event_data = message.get("d")
 
-        candidate_keys = [raw_type]
+        # A Gateway event can be registered under its raw name ("MESSAGE_CREATE") or its
+        # listener name ("on_message_create"). Each listener must run exactly once per event.
         lower_type = raw_type.lower()
-        if not lower_type.startswith("on_"):
-            candidate_keys.append(f"on_{lower_type}")
-        else:
-            candidate_keys.append(lower_type)
+        base = lower_type[3:] if lower_type.startswith("on_") else lower_type
+        candidate_keys = list(dict.fromkeys([raw_type, base.upper(), f"on_{base}"]))
 
+        seen: set = set()
         for key in candidate_keys:
             for handler in list(self.events.get(key, [])):
+                if id(handler) in seen:
+                    continue
+                seen.add(id(handler))
                 try:
                     sig = inspect.signature(handler)
                     params = [

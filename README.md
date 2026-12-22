@@ -1,5 +1,12 @@
 # brazbot.py v2.0.0
 
+[![PyPI](https://img.shields.io/pypi/v/brazbot.svg)](https://pypi.org/project/brazbot/)
+[![Python](https://img.shields.io/pypi/pyversions/brazbot.svg)](https://pypi.org/project/brazbot/)
+[![CI](https://github.com/BosonsHiggs/brazbot.py/actions/workflows/ci.yml/badge.svg)](https://github.com/BosonsHiggs/brazbot.py/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-5865F2.svg)](https://bosonshiggs.github.io/brazbot.py/)
+
+**Website and documentation:** https://bosonshiggs.github.io/brazbot.py/
+
 **Production-ready native Python library for Discord API v10 and Voice Gateway v8 — built from scratch with zero third-party Discord library dependencies.**
 
 
@@ -48,18 +55,22 @@
 
 ## Installation
 
-Install directly from the official GitHub repository via `pip`:
+Install the latest release from PyPI:
+
+```
+pip install brazbot
+```
+
+With the optional high-performance extras (`aiodns`, `Brotli`, `PyNaCl`):
+
+```
+pip install "brazbot[speed]"
+```
+
+Or install the development version straight from GitHub:
 
 ```
 pip install git+https://github.com/BosonsHiggs/brazbot.py.git
-
-```
-
-Or install with optional high-performance extras (`aiodns`, `Brotli`, `PyNaCl`) directly from GitHub:
-
-```
-pip install "brazbot[speed] @ git+https://github.com/BosonsHiggs/brazbot.py.git"
-
 ```
 
 You can also clone the repository and install locally or in editable development mode:
@@ -93,7 +104,7 @@ bot = Client(command_prefix="!", intents=intents, sync_commands=True)
 
 @bot.event
 async def on_ready():
-    print(f"Logged in as {bot.user}")
+    print(f"Logged in as {bot.user['username']}")
 
 
 @bot.command(name="ping", description="Check bot responsiveness")
@@ -111,13 +122,14 @@ async def info(ctx: InteractionContext):
     await ctx.respond(embed=embed)
 
 
-bot.run(os.environ["DISCORD_TOKEN"])
+if __name__ == "__main__":
+    bot.run(os.environ["DISCORD_TOKEN"])
 
 ```
 
 ## Full Server Moderation Example (Anti-Flood, Bulk Delete & Profanity Filter)
 
-See [example_moderation_bot.py](https://www.google.com/search?q=example_moderation_bot.py) for a complete moderation bot featuring:
+See [examples/example_moderation_bot.py](https://github.com/BosonsHiggs/brazbot.py/blob/main/examples/example_moderation_bot.py) for a complete moderation bot featuring:
 
 * **Automatic flood removal** via `AntiFloodManager` + `BatchDeleteQueue` (deletes up to 100 flood messages in a single `bulk-delete` HTTP request).
 
@@ -145,39 +157,67 @@ mod_guard = ModerationGuard(
 
 ```
 brazbot/
-├── __init__.py          # Public API exports and version metadata
-├── client.py            # Main Client (Gateway v10, HTTP v10, Slash & Prefix routing, Voice manager)
-├── http.py              # Discord HTTP v10 client with per-route pre-emptive rate-limit buckets
-├── gateway.py           # Gateway v10 WebSocket client with heartbeat, zlib-stream, and resume
-├── voice.py             # Voice Gateway v8 + 74-byte UDP IP Discovery + AEAD AES-GCM / XChaCha20
-├── music.py             # yt-dlp extractor, FFmpegOpusAudio, OggOpusDemuxer, and MusicPlayer queue
-├── moderation.py        # BatchDeleteQueue, AntiFloodManager, ProfanityFilter, and ModerationGuard
-├── interactions.py      # Slash commands, Context Menus, Autocomplete, and InteractionContext
-├── components.py        # Components v1 & v2 (Buttons, Selects, Modals, Containers, Views)
-├── automod.py           # Discord AutoMod v10 rule and action models
-├── polls.py             # Discord Polls v10 models
-├── models.py            # User, Member, Guild, Role, Attachment, Sticker, ScheduledEvent, SKU
-├── channels.py          # TextChannel (multi-page purge & clean_all_messages), VoiceChannel, ThreadChannel
-├── embed.py             # Rich Embed builder with validation
-├── flags.py             # Intents, Permission, MessageFlags, SystemChannelFlags
-├── snowflake.py         # Discord Snowflake ID parser & generator
-├── cogs.py              # Modular Cog and command registration base classes
-├── cogs_builtin.py      # Ready-to-use ModerationCog, MusicCog, VoiceCog, UtilityCog, FunCog
-├── cache.py             # LRU entity cache for guilds, channels, users, and members
-├── sharding.py          # Multi-shard gateway manager (ShardManager)
-└── tasks.py             # Asynchronous periodic background task loops (@loop)
-
+├── __init__.py             # brazbot.py — Universal, native, asynchronous Python library for building bots on Discord A
+├── _version.py             # Single source of the brazbot version (read by pyproject.toml and the HTTP User-Agent).
+├── argument_descriptions.py# Helper argument description decorator module preserved for backwards compatibility.
+├── attachments.py          # Attachment model for Discord API v10.
+├── audit_log_entry.py      # Audit Log Entry model (`AuditLogEntry`) for Discord API v10.
+├── autocomplete.py         # `autocomplete_command` decorator for Slash Commands with dynamic autocomplete suggestions.
+├── automod.py              # Full AutoModeration (AutoMod) support for Discord API v10.
+├── bot.py                  # Core Bot and Gateway v10 Client for the brazbot.py library (`DiscordBot` / `Bot`).
+├── bot_itimized.py         # Optimized bot variant with `zlib-stream` Gateway compression enabled by default (`bot_itim
+├── buttons.py              # Button components (`Button`, `ButtonStyle`, `ActionRow`, `View`) for Discord API v10.
+├── cache.py                # In-memory cache system with Time-To-Live (TTL) expiration and optional size cap.
+├── channels.py             # Channel models for Discord API v10 (Channel, TextChannel, VoiceChannel, StageChannel
+├── cli.py                  # Official Command-Line Interface (CLI) for the brazbot.py library (`brazbot`).
+├── cogs.py                 # Modular Cog system (`Cog`) for clean organization of commands, listeners, and state in lar
+├── cogs_builtin.py         # Built-in ready-to-use Cogs for rapid bot creation with brazbot.py
+├── commands.py             # Hybrid Command Engine (Prefix + Slash Commands + Context Menus + Autocomplete) for brazbot
+├── decorators.py           # Decorators for permission checks, Slash Command synchronization, periodic background tasks
+├── dropdowns.py            # Select Menu components (Dropdowns) for Discord API v10
+├── embed.py                # Fluent Embed builder for Discord API v10 with semantic color presets.
+├── errors.py               # Native exception hierarchy for the brazbot.py library.
+├── events.py               # Asynchronous Gateway Event Handler for the brazbot.py library.
+├── eventstype.py           # Audit Log Event Types for Discord API v10.
+├── file.py                 # Utility class for uploading local files (`File`) in Discord API v10.
+├── forms.py                # Modal Forms (`Form`, `FormField`) for Discord API v10 (Interaction Callback Type 9).
+├── greedy_union.py         # Generic `Greedy[T]` type for variable-length command arguments in brazbot.py.
+├── guilds.py               # Full Guild model for Discord API v10.
+├── http.py                 # Centralized asynchronous HTTP client for direct communication with Discord API v10.
+├── literal_arguments.py    # Backwards compatibility helper for `literal_command`.
+├── member.py               # Member and VoiceState models for Discord API v10.
+├── message_handler.py      # Full Message, Reaction, Interaction, Modal, Poll, and Webhook Handler for Discord API v10.
+├── messages.py             # Message models (`Message`, `PartialMessage`) and re-export of `MessageHandler` for compati
+├── moderation.py           # Advanced Server Moderation Engine for brazbot.py (Discord API v10).
+├── music.py                # Full Music and Audio Extraction Engine (`yt-dlp`) for the brazbot.py library.
+├── optional_arguments.py   # Backwards compatibility helper for `optional_argument_command`.
+├── permissions.py          # Native Permissions and Gateway Intents system for Discord API v10.
+├── polls.py                # Native Polls support for Discord API v10.
+├── responses.py            # Interaction Response object (`InteractionResponse`) for Discord API v10.
+├── roles.py                # Role model for Discord API v10.
+├── scheduled_events.py     # Guild Scheduled Events management for Discord API v10.
+├── snowflake.py            # Utilities for manipulating Discord Snowflakes (64-bit unique identifiers).
+├── soundboard.py           # Soundboard support for Discord API v10.
+├── subgroups.py            # Subcommand Groups (`SubCommandGroup`) compatible with both prefix commands
+├── threads.py              # Thread model for Discord API v10.
+├── utils.py                # Utility functions for rapid Embed creation, unique IDs, timestamp formatting, and paginati
+├── voiceclient.py          # Native Voice Client for the brazbot.py library (Discord Voice Gateway v8 + UDP RTP AEAD).
+└── webhooks.py             # Full Webhook model for Discord API v10.
 ```
 
 ## Running Tests
 
 ```
+pip install -e ".[dev]"
 pytest
-# or
-python3 -m unittest discover -s tests
-
 ```
+
+## Releasing a new version
+
+1. Change the version in `brazbot/_version.py` and add an entry to `CHANGELOG.md`.
+2. Run the **Release** workflow in the Actions tab (or push a `vX.Y.Z` tag). It tests, builds, creates the
+   `vX.Y.Z` tag and the GitHub Release, and publishes to PyPI through Trusted Publishing.
 
 ## License
 
-Released under the [MIT License](https://www.google.com/search?q=LICENSE).
+Released under the [MIT License](https://github.com/BosonsHiggs/brazbot.py/blob/main/LICENSE).

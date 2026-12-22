@@ -2,7 +2,7 @@ import os
 import asyncio
 import logging
 from brazbot.bot import DiscordBot
-from brazbot.decorators import sync_slash_commands, rate_limit, describe
+from brazbot.decorators import sync_slash_commands, describe
 from brazbot.member import Member
 
 # Define os intents necessários

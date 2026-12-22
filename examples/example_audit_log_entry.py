@@ -2,9 +2,7 @@ import os
 import asyncio
 import logging
 from brazbot.bot import DiscordBot
-from brazbot.decorators import sync_slash_commands, describe
 from brazbot.audit_log_entry import AuditLogEntry
-from brazbot.utils import generate_list
 from brazbot.embed import Embed
 
 # Define os intents necessários

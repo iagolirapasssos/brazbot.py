@@ -1,9 +1,7 @@
 import asyncio
 import os
-from typing import Union
 from brazbot.bot import DiscordBot
-from brazbot.decorators import sync_slash_commands, rate_limit
-from brazbot.greedy_union import Greedy
+from brazbot.decorators import sync_slash_commands
 from brazbot.utils import create_error_embed
 
 MY_GUILD = "1130837584742977697"
@@ -60,4 +58,5 @@ async def main():
     await bot.start()
 
 # Run the bot asynchronously
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

@@ -17,7 +17,7 @@ import re
 import time
 import unicodedata
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Deque, Dict, Iterable, List, Optional, Set, Tuple
 
@@ -59,7 +59,7 @@ _LEET_MAP = str.maketrans(
     }
 )
 
-_ZERO_WIDTH_RE = re.compile(r"[​‌‍⁠﻿]")
+_ZERO_WIDTH_RE = re.compile("[\u200b\u200c\u200d\u2060\ufeff]")
 _NON_ALNUM_RE = re.compile(r"[^a-z0-9\s]+")
 _STRETCH_RE = re.compile(r"(.)\1+")
 
@@ -343,11 +343,18 @@ class ModerationGuard:
     `AntiFloodManager`, and a per-member warning ledger with automatic escalating punishments.
     """
 
-    def __init__(self, bot: Any):
+    def __init__(
+        self,
+        bot: Any,
+        *,
+        profanity_filter: Optional["ProfanityFilter"] = None,
+        flood_config: Optional[FloodConfig] = None,
+        flush_interval: float = 0.5,
+    ):
         self.bot = bot
-        self.batch_deleter = BatchDeleteQueue(bot, flush_interval=0.5)
-        self.profanity = ProfanityFilter()
-        self.antiflood = AntiFloodManager()
+        self.batch_deleter = BatchDeleteQueue(bot, flush_interval=flush_interval)
+        self.profanity = profanity_filter or ProfanityFilter()
+        self.antiflood = AntiFloodManager(flood_config)
         self.warnings: Dict[Tuple[str, str], List[Dict[str, Any]]] = {}
         self.exempt_role_ids: Set[str] = set()
         self.exempt_user_ids: Set[str] = set()

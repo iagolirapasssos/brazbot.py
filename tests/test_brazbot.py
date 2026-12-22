@@ -12,6 +12,10 @@ import asyncio
 import sys
 import types
 import unittest
+from pathlib import Path
+
+# The moderation test imports a bot from the examples folder
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "examples"))
 
 # Provide a lightweight mock for aiohttp if running in an offline sandbox without aiohttp installed
 if "aiohttp" not in sys.modules:

@@ -212,6 +212,10 @@ class CommandContext:
             poll=poll,
         )
 
+    async def respond(self, content: Optional[str] = None, **kwargs: Any) -> Any:
+        """Alias of `send()` for code written for other Discord libraries."""
+        return await self.send(content, **kwargs)
+
     async def reply(
         self,
         content: Optional[str] = None,
@@ -466,10 +470,19 @@ class CommandHandler:
     async def handle_autocomplete(self, interaction: Dict[str, Any]) -> None:
         command_name = interaction["data"]["name"]
         options = interaction["data"].get("options", [])
+        # Walk into subcommands / subcommand groups to find the focused option
+        path = [command_name.lower()]
+        while options and options[0].get("type") in (1, 2):
+            path.append(str(options[0]["name"]).lower())
+            options = options[0].get("options", [])
         focused_option = next((opt for opt in options if opt.get("focused")), None)
         if focused_option:
             option_name = focused_option["name"]
-            handler = self.autocomplete_functions.get((command_name, option_name))
+            handler = None
+            for i in range(len(path), 0, -1):
+                handler = self.autocomplete_functions.get((" ".join(path[:i]), option_name))
+                if handler:
+                    break
             if handler:
                 await handler(interaction)
             else:
@@ -580,7 +593,10 @@ class CommandHandler:
 
                 if matched_cmd:
                     ctx = CommandContext(self.bot, d)
-                    await matched_cmd["func"](ctx, *cmd_args)
+                    try:
+                        await matched_cmd["func"](ctx, *cmd_args)
+                    except Exception as error:
+                        await self._dispatch_command_error(ctx, matched_cmd, error)
             return
 
         # 2. Application Commands (INTERACTION_CREATE type=2)
@@ -606,14 +622,37 @@ class CommandHandler:
             if cmd_meta:
                 ctx = CommandContext(self.bot, d, interaction=d)
                 self.bot.interaction = d
-                args = await self._resolve_slash_arguments(
-                    cmd_meta, ctx, options, resolved_data
-                )
-                await cmd_meta["func"](ctx, **args)
+                try:
+                    args = await self._resolve_slash_arguments(
+                        cmd_meta, ctx, options, resolved_data
+                    )
+                    await cmd_meta["func"](ctx, **args)
+                except Exception as error:
+                    await self._dispatch_command_error(ctx, cmd_meta, error)
 
         # 3. Autocomplete (INTERACTION_CREATE type=4)
         elif d.get("type") == 4:
             await self.handle_autocomplete(d)
+
+    async def _dispatch_command_error(
+        self, ctx: "CommandContext", cmd_meta: Dict[str, Any], error: Exception
+    ) -> None:
+        """Sends a command exception to `on_command_error` listeners, or logs it when there are none."""
+        handler = getattr(self.bot, "event_handler", None)
+        listeners = getattr(handler, "events", {}).get("on_command_error") if handler else None
+        if listeners:
+            for listener in list(listeners):
+                try:
+                    res = listener(ctx, error)
+                    if inspect.isawaitable(res):
+                        await res
+                except Exception:
+                    logger.exception("Error inside on_command_error listener")
+            return
+        logger.error(
+            f"Unhandled error in command '{cmd_meta.get('name')}': {error!r}",
+            exc_info=(type(error), error, error.__traceback__),
+        )
 
     def _build_slash_command_payloads(self) -> List[Dict[str, Any]]:
         """Builds Discord API v10 Application Command payloads (including subcommand groups)."""
@@ -692,6 +731,36 @@ class CommandHandler:
             return {cmd["name"]: cmd for cmd in res if isinstance(cmd, dict) and "name" in cmd}
         return {}
 
+    @staticmethod
+    def _normalize_option(opt: Dict[str, Any]) -> Dict[str, Any]:
+        norm: Dict[str, Any] = {
+            "name": opt.get("name"),
+            "description": opt.get("description", ""),
+            "type": opt.get("type"),
+            "required": bool(opt.get("required", False)),
+            "autocomplete": bool(opt.get("autocomplete", False)),
+            "choices": [
+                {"name": str(c.get("name")), "value": c.get("value")}
+                for c in (opt.get("choices") or [])
+            ],
+            "channel_types": sorted(opt.get("channel_types") or []),
+        }
+        for key in ("min_value", "max_value", "min_length", "max_length"):
+            if opt.get(key) is not None:
+                norm[key] = opt[key]
+        norm["options"] = [CommandHandler._normalize_option(o) for o in (opt.get("options") or [])]
+        return norm
+
+    @classmethod
+    def _normalize_command(cls, cmd: Dict[str, Any]) -> Dict[str, Any]:
+        cmd_type = cmd.get("type", 1) or 1
+        return {
+            "name": cmd.get("name"),
+            "type": cmd_type,
+            "description": cmd.get("description", "") if cmd_type == 1 else "",
+            "options": [cls._normalize_option(o) for o in (cmd.get("options") or [])],
+        }
+
     async def sync_commands(self, guild_id: Optional[str] = None) -> str:
         """Intelligently synchronizes the Slash Command tree with Discord API v10."""
         try:
@@ -699,31 +768,15 @@ class CommandHandler:
                 raise ValueError(f"Invalid application_id: {self.bot.application_id}")
 
             current_commands = self._build_slash_command_payloads()
-            existing_commands = await self.get_existing_commands(guild_id)
-            transformed_existing = [
-                {
-                    "name": cmd["name"],
-                    "description": cmd.get("description", ""),
-                    "options": [
-                        {
-                            "name": opt["name"],
-                            "description": opt.get("description", ""),
-                            "type": opt["type"],
-                            "required": opt.get("required", False),
-                        }
-                        for opt in cmd.get("options", [])
-                    ],
-                    "type": cmd.get("type", 1),
-                }
-                for cmd in existing_commands.values()
-            ]
+            endpoint = (
+                f"/applications/{self.bot.application_id}/guilds/{guild_id}/commands"
+                if guild_id
+                else f"/applications/{self.bot.application_id}/commands"
+            )
+            existing = await self.bot.http.request("GET", endpoint, raise_on_error=False)
+            existing_list = [c for c in existing if isinstance(c, dict)] if isinstance(existing, list) else []
 
-            if self.commands_changed(current_commands, transformed_existing):
-                endpoint = (
-                    f"/applications/{self.bot.application_id}/guilds/{guild_id}/commands"
-                    if guild_id
-                    else f"/applications/{self.bot.application_id}/commands"
-                )
+            if self.commands_changed(current_commands, existing_list):
                 res = await self.bot.http.request(
                     "PUT", endpoint, json_data=current_commands, raise_on_error=False
                 )
@@ -733,9 +786,8 @@ class CommandHandler:
                     )
                     return f"Commands synced successfully: {len(current_commands)} commands"
                 return "Failed to sync commands"
-            else:
-                logger.info("No changes in slash commands. Sync skipped.")
-                return "No changes in commands. Sync skipped."
+            logger.info("No changes in slash commands. Sync skipped.")
+            return "No changes in commands. Sync skipped."
         except Exception as e:
             logger.error(f"Exception occurred while syncing commands: {e}")
             return f"Exception occurred while syncing commands: {e}"
@@ -745,27 +797,13 @@ class CommandHandler:
         current_commands: List[Dict[str, Any]],
         existing_commands: List[Dict[str, Any]],
     ) -> bool:
-        if len(current_commands) != len(existing_commands):
-            return True
-        existing_by_name = {c["name"]: c for c in existing_commands}
-        for current in current_commands:
-            existing = existing_by_name.get(current["name"])
-            if not existing:
-                return True
-            if current.get("description", "") != existing.get("description", ""):
-                return True
-            curr_opts = [
-                {
-                    "name": o["name"],
-                    "description": o.get("description", ""),
-                    "type": o["type"],
-                    "required": o.get("required", False),
-                }
-                for o in current.get("options", [])
-            ]
-            if curr_opts != existing.get("options", []):
-                return True
-        return False
+        """True when the local command tree differs from Discord's (names, types, options, choices...)."""
+        def key(c: Dict[str, Any]) -> Tuple[Any, Any]:
+            return (c.get("name"), c.get("type", 1) or 1)
+
+        current = {key(c): self._normalize_command(c) for c in current_commands}
+        existing = {key(c): self._normalize_command(c) for c in existing_commands}
+        return current != existing
 
     async def check_rate_limits(self) -> List[Dict[str, Any]]:
         """Returns rate-limit bucket metrics from active buckets and the Gateway."""
@@ -792,3 +830,7 @@ def command(
         return func
 
     return decorator
+
+
+# Alias used in the README and by code written for other libraries
+InteractionContext = CommandContext
